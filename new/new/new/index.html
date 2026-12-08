@@ -1855,7 +1855,7 @@ function moveVA(){const v=$('vaBtn'),s=$('bkSettingsBtn');if(v&&s&&v.nextElement
 const UPI={id:'milanthakrar0@okicici',name:'Bhavani Provision Store'};
 window.bkAddQR=async function(pdf,w,y0,amt){
  try{await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js');
-  const a=Number(amt).toFixed(2),url='upi://pay?pa='+UPI.id+'&pn=BhavaniProvision&am='+a+'&cu=INR&tn=BillPayment';
+  const a = Number(amt).toFixed(2); const url = 'upi://pay?pa=' + encodeURIComponent(UPI.id)   + '&pn=' + encodeURIComponent(UPI.name)   + '&am=' + a   + '&cu=INR'   + '&tn=' + encodeURIComponent('BillPayment');
   const q=qrcode(0,'M');q.addData(url);q.make();const n=q.getModuleCount(),px=10,Q=4,S=(n+2*Q)*px,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');
   g.fillStyle='#fff';g.fillRect(0,0,S,S);g.fillStyle='#000';for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))g.fillRect((k+Q)*px,(r+Q)*px,px,px);
   const sz=46,x=(w-sz)/2,y=y0+8;
