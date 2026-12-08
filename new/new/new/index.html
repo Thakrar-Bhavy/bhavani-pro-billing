@@ -251,7 +251,7 @@ let refreshBusy=false;
 function readPending(){try{return JSON.parse(localStorage.getItem('bhavani_khata_pending')||'[]')}catch{return[]}}
 function storePending(){try{localStorage.setItem('bhavani_khata_pending',JSON.stringify(pendingOps))}catch(e){console.error('Could not store offline queue',e)}}
 function saveLocalCache(){try{localStorage.setItem(STORE,JSON.stringify(db))}catch(e){toast('Temporary phone storage is full. Keep internet connected.');console.error(e)}}
-const APPS_SCRIPT_URL='https://script.google.com/macros/s/AKfycbyjUbzwyZVvZY0z4-2QcQmqi65ZfGXbosQAY3WDMWVrGD6e98BhXg7kaevsibPaCNXt4g/exec';
+const APPS_SCRIPT_URL='https://script.google.com/macros/s/AKfycbyB1ArMd_HkIVFunqn_xji44Ck4XiXCn_idsJ9HIKlG_MpJzO2theC-F-XK--2fS4aE/exec';
 function apiUrl(){return APPS_SCRIPT_URL.includes('/exec')?APPS_SCRIPT_URL:''}
 function setSyncStatus(){
  const el=document.getElementById('syncNotice'); if(!el)return;
@@ -263,14 +263,16 @@ function setSyncStatus(){
  else if(!connected) el.innerHTML='<b>Connecting to Google Sheets…</b> Data is not confirmed saved yet.';
  else el.classList.remove('show');
 }
+let _bkAskT=0;
+function bkAuthFail(){const n=Date.now();if(n-_bkAskT<60000)return;_bkAskT=n;setTimeout(()=>{const k=prompt('Shop passcode needed (the one set as SHOP_PASSCODE in Apps Script):');if(k&&k.trim()){localStorage.setItem('bk_pass',k.trim());toast('Passcode saved. Syncing again…');try{trySync()}catch(e){}}},200)}
 function jsonp(params){return new Promise((resolve,reject)=>{
  const base=apiUrl(); if(!base)return reject(new Error('Apps Script URL missing'));
  const cb='bhavaniCb_'+Date.now()+'_'+Math.floor(Math.random()*1e6),script=document.createElement('script');
  const timer=setTimeout(()=>{cleanup();reject(new Error('Google Apps Script timed out'))},20000);
  function cleanup(){clearTimeout(timer);delete window[cb];script.remove()}
- window[cb]=data=>{cleanup();resolve(data)};
+ window[cb]=data=>{cleanup();if(data&&data.auth===false)bkAuthFail();resolve(data)};
  script.onerror=()=>{cleanup();reject(new Error('Could not reach Google Sheets'))};
- params.callback=cb;
+ params.callback=cb;{const k=localStorage.getItem('bk_pass');if(k)params.key=k}
  script.src=base+(base.includes('?')?'&':'?')+new URLSearchParams(params).toString();
  document.head.appendChild(script);
 })}
@@ -600,7 +602,7 @@ function isNoise(n,cust){const t=String(n||'').toLowerCase().trim();if(!t||!skel
 async function callAI(payload,ms){
  const base=apiUrl();if(!base)throw new Error('Google Script not connected');if(!navigator.onLine)throw new Error('No internet');
  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),ms||30000);
- try{const r=await fetch(base,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload),signal:ctl.signal});return await r.json()}finally{clearTimeout(t)}
+ try{const r=await fetch(base,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(localStorage.getItem('bk_pass')?{...payload,key:localStorage.getItem('bk_pass')}:payload),signal:ctl.signal});const j=await r.json();if(j&&j.auth===false)bkAuthFail();return j}finally{clearTimeout(t)}
 }
 async function aiRequest(payload){
  try{const r=await callAI({...payload,provider:'groq'},14000);if(r&&r.ok)return r;throw new Error(r&&r.error||'groq failed')}
@@ -1802,19 +1804,27 @@ function parseQty(t){const m=D(t).trim().toLowerCase().match(/^([\d]*[.,]?\d+)\s
  return{n,u:m[2].trim(),base:n*f}}
 const _dl=drawLines;
 drawLines=function(){_dl();try{rateRows()}catch(e){console.error(e)}};
+function fillProd(){const dl=$('productOptions');if(!dl||!db.products)return;dl.innerHTML=db.products.map(p=>'<option value="'+esc(p.name)+'">'+esc(p.nameEn||'')+'</option>').join('')}
 function rateRows(){
- if(!draft)return;
+ if(!draft)return;fillProd();
  document.querySelectorAll('#lines .item').forEach((it,i)=>{
-  const l=draft.lines[i];if(!l||it.querySelector('.bkQ'))return;
-  const r=document.createElement('div');r.style.cssText='grid-column:1/-1;flex-basis:100%;display:flex;gap:6px;width:100%;margin-top:4px';
-  r.innerHTML='<input class="bkQ" placeholder="Qty (250g, 2kg)" aria-label="Quantity" style="flex:1"><input class="bkR" type="number" min="0" step="0.01" placeholder="Rate ₹ per kg / L / pc" aria-label="Rate per kg" style="flex:1">';
-  const q=r.querySelector('.bkQ'),rt=r.querySelector('.bkR');
-  q.value=Number(l.quantity)>0?l.quantity+(l.unit||''):'';rt.value=l.rateKg||'';
-  const calc=()=>{const p=parseQty(q.value),rate=parseFloat(rt.value);l.rateKg=rate>0?rate:'';
-   if(!p||!(rate>0))return;
-   l.quantity=p.n;l.unit=p.u||l.unit||'';l.amount=Math.ceil(rate*p.base-1e-9);l.priceSource='manual';
-   const pi=it.querySelector('[data-k="amount"]');pi.value=l.amount;pi.classList.remove('price-missing');const n=it.querySelector('.price-note');if(n)n.remove();totalDraft()};
-  q.oninput=calc;rt.oninput=calc;it.appendChild(r)})}
+  const l=draft.lines[i];if(!l)return;
+  /* renaming a line: once the person edits the name, drop the yellow "select correct product" prompt */
+  const di=it.querySelector('[data-k="description"]');
+  if(di&&!di.dataset.bkFix){di.dataset.bkFix='1';di.addEventListener('input',()=>{
+   if(!l.needsProduct)return;const p=findCatalogProduct(di.value);
+   if(p){l.productId=p.id;l.productName=p.name}else{l.productId='';l.productName='';l.newProduct=true}
+   l.needsProduct=false;l.suggestions=null;const s=it.querySelector('.lp');if(s)s.remove()})}
+  /* rate box goes into the EXISTING quantity row (no second quantity field) */
+  const row=it.querySelector('.lx'),q=row&&row.querySelector('.lq'),u=row&&row.querySelector('.lu');
+  if(!q||!u||row.querySelector('.bkR'))return;
+  const rt=document.createElement('input');rt.className='bkR';rt.type='number';rt.min='0';rt.step='0.01';rt.placeholder='Rate ₹ per kg/L/pc';rt.setAttribute('aria-label','Rate per kg, L or piece');rt.style.cssText='width:130px';rt.value=l.rateKg||'';
+  u.after(rt);
+  const F={g:.001,ml:.001};
+  const calc=()=>{const rate=parseFloat(rt.value);l.rateKg=rate>0?rate:'';const qty=Number(q.value);if(!(rate>0)||!(qty>0))return;
+   l.amount=Math.ceil(rate*qty*(F[u.value]||1)-1e-9);l.priceSource='manual';
+   const pi=it.querySelector('[data-k="amount"]');if(pi){pi.value=l.amount;pi.classList.remove('price-missing')}const n=it.querySelector('.price-note');if(n)n.remove();totalDraft()};
+  rt.addEventListener('input',calc);q.addEventListener('input',()=>{if(rt.value)calc()});u.addEventListener('change',()=>{if(rt.value)calc()})})}
 /* --- Past cash bills (localStorage, 7 days) --- */
 const KEY='bk_cash_bills_v1',DAY=864e5;
 const load=()=>{try{const a=JSON.parse(localStorage.getItem(KEY)||'[]'),n=Date.now(),k=a.filter(b=>n-b.ts<7*DAY);if(k.length!==a.length)localStorage.setItem(KEY,JSON.stringify(k));return k}catch(e){return[]}};
@@ -1850,9 +1860,9 @@ window.bkAddQR=async function(pdf,w,y0,amt){
   g.fillStyle='#fff';g.fillRect(0,0,S,S);g.fillStyle='#000';for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))g.fillRect((k+Q)*px,(r+Q)*px,px,px);
   const sz=46,x=(w-sz)/2,y=y0+8;
   pdf.setDrawColor(0);pdf.setLineDashPattern([1.2,1.2],0);pdf.line(4,y0+2,w-4,y0+2);pdf.setLineDashPattern([],0);
-  pdf.addImage(c.toDataURL('image/png'),'PNG',x,y,sz,sz,undefined,'NONE');pdf.link(x,y,sz,sz,{url});
+  pdf.addImage(c.toDataURL('image/png'),'PNG',x,y,sz,sz,undefined,'NONE');
   pdf.setFont('helvetica','bold');pdf.setFontSize(10);pdf.setTextColor(0);pdf.text('SCAN & PAY (GPay / any UPI app)',w/2,y+sz+5,{align:'center'});
-  pdf.setFontSize(12);pdf.textWithLink('Pay Rs. '+a+' now',w/2-17,y+sz+11,{url});
+  pdf.setFontSize(12);pdf.text('Amount: Rs. '+a,w/2,y+sz+11,{align:'center'});
   pdf.setFont('helvetica','normal');pdf.setFontSize(8);pdf.text('UPI: '+UPI.id,w/2,y+sz+15.5,{align:'center'})
  }catch(e){console.error(e);toast('Could not add payment QR (needs internet once).')}};
 const run=()=>{addBtn();moveVA()};
