@@ -260,7 +260,7 @@ let refreshBusy=false;
 function readPending(){try{return JSON.parse(localStorage.getItem('bhavani_khata_pending')||'[]')}catch{return[]}}
 function storePending(){try{localStorage.setItem('bhavani_khata_pending',JSON.stringify(pendingOps))}catch(e){console.error('Could not store offline queue',e)}}
 function saveLocalCache(){try{localStorage.setItem(STORE,JSON.stringify(db))}catch(e){toast('Temporary phone storage is full. Keep internet connected.');console.error(e)}}
-const APPS_SCRIPT_URL='https://script.google.com/macros/s/AKfycbxPna3aFj5bckDunA7q_UFfsCnBeHhdFinAZ3YxdUAnM6L5LRWtC6axd3m5xw6ynp9g/exec';
+const APPS_SCRIPT_URL='https://script.google.com/macros/s/AKfycbz-0WheJO1s_Kqpq3QNnlq37MciOBVXChUAobHRKNmUadEbtsti7NTwS2KnfEeIvrn8/exec';
 function apiUrl(){return APPS_SCRIPT_URL.includes('/exec')?APPS_SCRIPT_URL:''}
 function setSyncStatus(){
  const el=document.getElementById('syncNotice'); if(!el)return;
