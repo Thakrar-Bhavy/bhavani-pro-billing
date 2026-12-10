@@ -1909,7 +1909,7 @@ function openPast(){
   const it=document.createElement('div');it.className='hint';it.textContent=x.lines.map(l=>billName(l)+(qtyText(l)?' ('+qtyText(l)+')':'')+' ₹'+l.amount).join(' · ');
   d.append(hd,it);d.onclick=()=>reopen(x);b.appendChild(d)});
  m.classList.add('show')}
-function addBtn(){const c=$('clearCmd');if(!c||$('pastCash'))return;const b=document.createElement('button');b.className='light big';b.id='pastCash';b.textContent='🧾 Past cash bills';b.onclick=openPast;c.after(b)}
+
 /* --- Assistant: move button into header, left of Settings --- */
 function moveVA(){const v=$('vaBtn'),s=$('bkSettingsBtn');if(v&&s&&v.nextElementSibling!==s){v.className='light';v.textContent='🎙 AI';v.removeAttribute('style');s.parentNode.insertBefore(v,s)}}
 /* --- UPI QR in PDF --- */
@@ -1926,7 +1926,7 @@ window.bkAddQR=async function(pdf,w,y0,amt){
   pdf.setFontSize(12);{const tx='Tap to pay Rs. '+a;pdf.textWithLink(tx,(w-pdf.getTextWidth(tx))/2,y+sz+11,{url:link})}
   pdf.setFont('helvetica','normal');pdf.setFontSize(8);pdf.text('UPI: '+UPI.id,w/2,y+sz+15.5,{align:'center'})
  }catch(e){console.error(e);toast('Could not add payment QR (needs internet once).')}};
-const run=()=>{addBtn();moveVA()};
+const run=()=>{moveVA()};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(run,0));else setTimeout(run,0);
 load();
 })();
