@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Pay Bhavani Provision Store</title>
+<style>
+ :root{--g:#146c55;--bg:#f4f8f6;--ink:#17231e}
+ *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);display:flex;min-height:100vh;align-items:center;justify-content:center;padding:18px}
+ main{width:100%;max-width:420px;background:#fff;border-radius:18px;padding:24px 20px;box-shadow:0 8px 30px rgba(20,108,85,.15);text-align:center}
+ h1{font-size:19px;margin:0 0 4px}.sub{color:#5d6e66;font-size:14px;margin:0 0 18px}
+ .amt{font-size:38px;font-weight:800;color:var(--g);margin:6px 0 18px}
+ .btn{display:block;width:100%;padding:16px;border-radius:14px;background:var(--g);color:#fff;font-size:18px;font-weight:700;text-decoration:none;border:0}
+ .alt{margin-top:18px;padding-top:14px;border-top:1px solid #e3ece7;font-size:13.5px;color:#43544c;text-align:left;line-height:1.5}
+ .vpa{display:flex;gap:8px;align-items:center;margin:8px 0}.vpa code{flex:1;background:#eef5f1;border-radius:8px;padding:9px 10px;font-size:14px;word-break:break-all}
+ .vpa button{padding:9px 12px;border-radius:8px;border:1px solid #b9d3c7;background:#fff;font-weight:600}
+ .err{color:#b3261e;font-weight:600}.note{font-size:12px;color:#7a8a83;margin-top:14px}
+</style>
+</head>
+<body>
+<main id="m">
+ <h1>Bhavani Provision Store</h1>
+ <p class="sub">Pay with any UPI app</p>
+ <div id="ok" hidden>
+  <div class="amt">₹<span id="amt"></span></div>
+  <a id="pay" class="btn" href="#">Pay with UPI app</a>
+  <div class="alt">
+   <b>Payment not opening, or your app says it failed?</b><br>
+   Open any UPI app → <i>Pay to UPI ID</i> → enter this ID and the amount shown above:
+   <div class="vpa"><code id="vpa"></code><button id="copy" type="button">Copy</button></div>
+  </div>
+  <p class="note">This page only opens your UPI app. It cannot confirm that a payment was made — please show your app's success screen to the shop.</p>
+ </div>
+ <p id="err" class="err" hidden></p>
+</main>
+<script>
+/* Standalone payment page. It contains ONLY the payee's public UPI ID and reads ONE value from the address: the amount.
+   It loads nothing from the shop app, uses no cookies/storage and makes no network requests. */
+(function(){
+ var CFG={pa:'milanthakrar0@okicici',pn:'BhavaniProvision',tn:'BillPayment'};
+ var $=function(i){return document.getElementById(i)};
+ var raw=new URLSearchParams(location.search).get('a'),a=parseFloat(raw);
+ var okVpa=/^[a-zA-Z0-9.\-_]{2,256}@[a-zA-Z]{2,64}$/.test(CFG.pa);
+ var okAmt=isFinite(a)&&a>0&&a<=100000&&/^\d+(\.\d{1,2})?$/.test(String(raw||'').trim());
+ try{history.replaceState(null,'',location.pathname)}catch(e){}            // do not keep the amount in the address bar / history entry
+ if(!okVpa||!okAmt){var e=$('err');e.hidden=false;e.textContent=okVpa?'This payment link is not valid. Please ask the shop for a new bill.':'Payment is not configured. Please pay at the shop.';return}
+ var amt=a.toFixed(2),uri='upi://pay?pa='+CFG.pa+'&pn='+encodeURIComponent(CFG.pn)+'&am='+amt+'&cu=INR&tn='+encodeURIComponent(CFG.tn);
+ $('amt').textContent=amt;$('vpa').textContent=CFG.pa;$('pay').setAttribute('href',uri);$('ok').hidden=false;
+ $('copy').onclick=function(){var b=this;function done(){b.textContent='Copied ✓';setTimeout(function(){b.textContent='Copy'},1500)}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(CFG.pa).then(done,function(){});else{var t=document.createElement('textarea');t.value=CFG.pa;document.body.appendChild(t);t.select();try{document.execCommand('copy');done()}catch(x){}t.remove()}};
+ setTimeout(function(){location.replace(uri)},350);                         // replace(): Back does not return to a redirect loop
+})();
+</script>
+</body>
+</html>
