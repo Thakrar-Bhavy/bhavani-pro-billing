@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Pay Bhavani Provision</title>
+<style>
+ :root{--g:#146c55;--bg:#f4f8f6;--ink:#17231e}
+ *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);display:flex;min-height:100vh;align-items:center;justify-content:center;padding:18px}
+ main{width:100%;max-width:420px;background:#fff;border-radius:18px;padding:24px 20px;box-shadow:0 8px 30px rgba(20,108,85,.15);text-align:center}
+ h1{font-size:21px;margin:0 0 4px}.sub{color:#5d6e66;font-size:14px;margin:0 0 18px}
+ .amt{font-size:38px;font-weight:800;color:var(--g);margin:6px 0 18px}
+ .btn{display:block;width:100%;padding:16px;border-radius:14px;background:var(--g);color:#fff;font-size:18px;font-weight:700;text-decoration:none;border:0}
+ .alt{margin-top:18px;padding-top:14px;border-top:1px solid #e3ece7;font-size:13.5px;color:#43544c;text-align:left;line-height:1.5}
+ .vpa{display:flex;gap:8px;align-items:center;margin:8px 0}.vpa code{flex:1;background:#eef5f1;border-radius:8px;padding:9px 10px;font-size:14px;word-break:break-all}
+ .vpa button{padding:9px 12px;border-radius:8px;border:1px solid #b9d3c7;background:#fff;font-weight:600}
+ .err{color:#b3261e;font-weight:600}.note{font-size:12px;color:#7a8a83;margin-top:14px}
+</style>
+</head>
+<body>
+<main>
+ <h1>Bhavani Provision</h1>
+ <p class="sub">Pay securely using your UPI app</p>
+ <div id="ok" hidden>
+  <div class="amt">₹<span id="amt"></span></div>
+  <a id="pay" class="btn" href="#">Open UPI app to pay</a>
+  <div class="alt">
+   <b>If the UPI app reports that payment failed:</b><br>
+   Do not retry repeatedly. Check the transaction status in your UPI app or bank first. You can also open your UPI app and pay to this ID manually:
+   <div class="vpa"><code id="vpa"></code><button id="copy" type="button">Copy ID</button></div>
+  </div>
+  <p class="note">This page only prepares a UPI payment request. It cannot confirm whether money was debited or received. The shop must verify the payment in its bank account before marking a bill as paid.</p>
+ </div>
+ <p id="err" class="err" hidden></p>
+</main>
+<script>
+(function(){
+ 'use strict';
+ const CFG={pa:'milanthakrar0@okicici',pn:'Bhavani Provision',tn:'BillPayment'};
+ const $=id=>document.getElementById(id);
+ const raw=new URLSearchParams(location.search).get('a');
+ const validVpa=/^[a-zA-Z0-9.\-_]{2,256}@[a-zA-Z]{2,64}$/.test(CFG.pa);
+ const validAmount=raw!==null&&/^\d+(\.\d{1,2})?$/.test(raw.trim())&&Number.isFinite(Number(raw))&&Number(raw)>0&&Number(raw)<=100000;
+ if(!validVpa||!validAmount){const e=$('err');e.hidden=false;e.textContent=validVpa?'Invalid payment amount. Please ask the shop for a new bill.':'Payment recipient is not configured. Please contact the shop.';return;}
+ const amount=Number(raw).toFixed(2);
+ const params=new URLSearchParams({pa:CFG.pa,pn:CFG.pn,am:amount,cu:'INR',tn:CFG.tn});
+ const uri='upi://pay?'+params.toString();
+ $('amt').textContent=amount;
+ $('vpa').textContent=CFG.pa;
+ $('pay').href=uri;
+ $('ok').hidden=false;
+ $('copy').addEventListener('click',async function(){
+  const b=this;
+  try{await navigator.clipboard.writeText(CFG.pa);b.textContent='Copied ✓';}
+  catch(e){const t=document.createElement('textarea');t.value=CFG.pa;document.body.appendChild(t);t.select();try{document.execCommand('copy');b.textContent='Copied ✓';}catch(x){b.textContent='Copy failed';}t.remove();}
+  setTimeout(()=>{b.textContent='Copy ID';},1500);
+ });
+ // Deliberately do not auto-redirect: let the customer review the payee and amount,
+ // then explicitly tap the button. This avoids browser/app hand-off race conditions.
+ try{history.replaceState(null,'',location.pathname);}catch(e){}
+})();
+</script>
+</body>
+</html>
