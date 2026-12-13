@@ -76,8 +76,8 @@ function doGet(e) {
 
 
 /**
- * Serves a tiny page that automatically downloads the bill's payment QR as JPG.
- * The PDF's QR image links here; the QR payload is validated and no sheet data is read.
+ * Serves a user-initiated QR JPG download page. Browsers often block automatic
+ * downloads from Apps Script pages, so the user taps a real download link.
  */
 function qrJpgPage_(p) {
   const amount = Number(p.amount);
@@ -89,8 +89,8 @@ function qrJpgPage_(p) {
   const payload = 'upi://pay?pa=' + encodeURIComponent(upi) + '&pn=' + encodeURIComponent(name) + '&am=' + amount.toFixed(2) + '&cu=INR&tn=BillPayment';
   const safePayload = JSON.stringify(payload).replace(/</g, '\\u003c');
   const safeName = JSON.stringify('Bhavani-Bill_QR.jpg');
-  const html = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Downloading payment QR</title></head><body style="font:16px Arial;text-align:center;padding:24px"><p>Your payment QR JPG is downloading…</p><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script><script>(function(){try{var q=qrcode(0,"M");q.addData(' + safePayload + ');q.make();var n=q.getModuleCount(),quiet=4,cell=16,size=(n+quiet*2)*cell,c=document.createElement("canvas");c.width=c.height=size;var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,size,size);x.fillStyle="#000";for(var r=0;r<n;r++)for(var k=0;k<n;k++)if(q.isDark(r,k))x.fillRect((k+quiet)*cell,(r+quiet)*cell,cell,cell);var a=document.createElement("a");a.href=c.toDataURL("image/jpeg",0.96);a.download=' + safeName + ';document.body.appendChild(a);a.click();a.remove();document.body.insertAdjacentHTML("beforeend","<p>If the download did not start, tap <a id=\"retry\" href=\"#\">Download JPG</a>.</p>");document.getElementById("retry").onclick=function(e){e.preventDefault();var b=document.createElement("a");b.href=c.toDataURL("image/jpeg",0.96);b.download=' + safeName + ';b.click()}}catch(e){document.body.insertAdjacentHTML("beforeend","<p>Could not create QR. Please return to the bill and try again.</p>")}})();</script></body></html>';
-  return HtmlService.createHtmlOutput(html).setTitle('Payment QR JPG');
+  const html = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Download payment QR</title><style>body{font:16px Arial,sans-serif;text-align:center;padding:24px;color:#222}img{display:block;width:min(82vw,360px);height:auto;margin:20px auto;border:1px solid #ddd;padding:10px;background:#fff}a{display:inline-block;background:#087b48;color:#fff;text-decoration:none;font-weight:700;padding:15px 24px;border-radius:9px}small{display:block;color:#555;margin-top:16px}</style></head><body><h2>Payment QR JPG</h2><p>Tap the button below to save the QR image.</p><div id="status">Preparing QR…</div><img id="preview" alt="Payment QR preview" hidden><p><a id="download" href="#" download=' + safeName + ' style="display:none">Download QR JPG</a></p><small>If download does not start, open the image preview and use your browser\'s Save image option.</small><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script><script>(function(){try{if(typeof qrcode!=="function")throw new Error("QR library did not load");var q=qrcode(0,"M");q.addData(' + safePayload + ');q.make();var n=q.getModuleCount(),quiet=4,cell=16,size=(n+quiet*2)*cell,c=document.createElement("canvas");c.width=c.height=size;var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,size,size);x.fillStyle="#000";for(var r=0;r<n;r++)for(var k=0;k<n;k++)if(q.isDark(r,k))x.fillRect((k+quiet)*cell,(r+quiet)*cell,cell,cell);var data=c.toDataURL("image/jpeg",0.96),img=document.getElementById("preview"),link=document.getElementById("download");img.src=data;img.hidden=false;link.href=data;link.style.display="inline-block";document.getElementById("status").textContent="QR is ready. Tap Download QR JPG."}catch(e){document.getElementById("status").textContent="Could not create QR image. Check your internet connection and reopen the bill.";console.error(e)}})();</script></body></html>';
+  return HtmlService.createHtmlOutput(html).setTitle('Download payment QR JPG');
 }
 
 /** POST endpoint: AI understanding, voice transcription and batch diagnostics. */
