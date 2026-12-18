@@ -106,25 +106,133 @@ html,body{overflow-x:hidden}.layout>*,.panel,.detailPanel,#detail{min-width:0;ma
 .cbCard{border:1px solid var(--line);border-radius:12px;padding:10px;margin:7px 0;background:#fff}.cbTop{display:flex;justify-content:space-between;gap:8px}.cbAct{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.cbIt{margin-top:4px;overflow-wrap:anywhere}
 
 .rn-compose{background:#f8faf9;border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}.rn-compose[hidden]{display:none!important}.rn-compose textarea{min-height:90px}.rn-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:10px}.rn-card{display:block;width:100%;min-width:0;text-align:left;color:inherit;border:1px solid var(--line);border-radius:12px;padding:9px;background:#fff;cursor:pointer;overflow:hidden}.rn-card:hover{border-color:#9acbb2;background:#fbfefc}.rn-card-preview{width:100%;height:116px;object-fit:cover;border-radius:8px;background:#f1f5f3;display:grid;place-items:center;margin-bottom:8px}.rn-card-icon{font-size:38px;color:var(--g)}.rn-card-title{font-weight:750;overflow-wrap:anywhere;line-height:1.3}.rn-card-snippet{font-size:12px;color:#52645a;margin-top:6px;white-space:pre-wrap;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}.rn-meta{font-size:11px;color:var(--muted);margin-top:5px}.rn-files{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}.rn-file{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:9px;padding:6px 8px;font-size:12px;max-width:100%;overflow-wrap:anywhere}.rn-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.rn-actions button{padding:7px 10px;font-size:12px}.rn-empty{padding:24px;text-align:center;color:var(--muted);grid-column:1/-1}.rn-detail-preview{max-width:100%;max-height:65vh;object-fit:contain;display:block;margin:10px auto}.rn-file-link{color:var(--g);font-weight:650;text-decoration:underline;overflow-wrap:anywhere}@media(max-width:900px){.rn-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:700px){.tabs{overflow-x:auto;justify-content:flex-start}.tabs button{flex:0 0 auto;min-width:112px}.tabs button small{white-space:normal}.rn-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.rn-card-preview{height:105px}}@media(max-width:390px){.rn-grid{gap:7px}.rn-card{padding:7px}.rn-card-preview{height:90px}}
+</style><style id="uiCss">
+/* ===== UI: light, calm, professional. Screen only, so printed bills and statements are unchanged ===== */
+@media screen{
+:root{--g:#2f5d8c;--gd:#1f4266;--p:#eef4fa;--bg:#f6f7f9;--line:#e4e8ee;--muted:#64707f;--ink:#1f2937;--field:#d3dae3}
+body{background:var(--bg);color:var(--ink)}
+.app{max-width:1080px;padding:0 20px 40px}
+.app button{min-height:42px;font-weight:600;cursor:pointer;border-radius:8px}
+.app button:focus-visible,.app input:focus-visible,.app select:focus-visible,.app textarea:focus-visible,.app summary:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+.app input,.app select,.app textarea,.modal input,.modal select,.modal textarea{font-size:16px;border:1px solid var(--field);border-radius:8px;background:#fff;padding:10px 11px;min-width:0;max-width:100%}
+.app textarea,.app .qrow input{width:100%}
+.app button.light,.modal button.light{background:#fff;border:1px solid var(--field);color:var(--ink)}
+.app button.green,.modal button.green{background:var(--g);color:#fff;border:1px solid var(--g)}
+.app button.amber{background:#fff;color:var(--gd);border:1px solid var(--g)}
+.app button.red,.modal button.red{background:#fdf1f0;color:#a53028;border:1px solid #f1d3d0}
+.app h2{font-size:18px;font-weight:650;margin:0;line-height:1.35}
+.app .greenText,.stat strong{color:var(--gd)}
+.top{margin:0 -20px 16px;padding:12px 20px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.top .brand h1{font-size:17px;font-weight:650}.top .logo{background:var(--p);color:var(--gd);font-size:16px;border-radius:9px}
+.top .actions{gap:8px}
+.top #vaBtn.light{background:#fff!important;color:var(--ink)!important;border:1px solid var(--field)!important;min-height:42px}
+.tabs{background:#fff;border:1px solid var(--line);border-radius:12px;padding:5px;gap:4px;margin-bottom:16px}
+.app .tabs button{border:0;background:transparent;color:var(--muted);border-radius:8px;padding:8px 4px;gap:3px;min-width:0}
+.tabs .ti{display:block;height:22px}.tabs svg{width:22px;height:22px}.tabs b{font-size:13px;font-weight:600}
+.app .tabs button.active{background:var(--p);color:var(--gd)}.app .tabs button.active small{color:var(--gd)}
+.panel,.composer{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 3px #1f29370a}
+.panel.pad{padding:18px}
+.quick{max-width:720px;margin:0 auto 14px;border:1px solid var(--line);padding:20px}
+.howto{margin:8px 0 4px;font-size:13.5px;line-height:1.6;color:var(--muted)}
+.howto summary{cursor:pointer;color:var(--g);font-weight:600;padding:6px 0;width:fit-content}
+.howto ol{margin:4px 0 8px;padding:10px 12px 10px 30px;background:var(--bg);border-radius:8px}
+#page-khata>.howto{margin:0 0 8px}
+.step{display:flex;align-items:center;gap:8px;font-weight:650;margin:18px 0 8px}
+.step span{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--p);color:var(--gd);font-size:12px}
+.step em{font-weight:400;font-style:normal;color:var(--muted);font-size:12px}
+.vlang{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--muted)}.vlang select{flex:1;min-width:180px}
+.app button.bigmic{min-height:56px;padding:14px;background:var(--p);color:var(--gd);border:1px solid #c8d9ea;font-size:17px}
+.app button.bigmic.rec{background:#c0392b;border-color:#c0392b;color:#fff}
+.examples{margin:8px 0;font-size:12.5px;line-height:1.8;color:var(--muted)}.examples span{display:block}.examples b{color:var(--ink);font-weight:600}
+.qrow label{font-size:12.5px}
+.app .chip{min-height:34px}
+.main-actions{display:flex;gap:10px;margin-top:16px}.main-actions button:first-child{flex:1}
+.app .main-actions button.big{min-height:48px}
+.quick .preview{background:var(--bg);border:1px solid var(--line)}
+.preview #lines .item{border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff}
+.preview .head{flex-wrap:wrap}
+.save-actions{flex:1 1 100%;display:grid!important;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.save-actions button small{display:block;font-weight:400;font-size:11.5px;opacity:.8}
+#page-cashbills>section>div[style]{margin:10px 0!important}
+.cbCard{border-radius:10px;padding:12px}.cbAct button{flex:1 1 140px}
+.stats{gap:10px;margin-bottom:12px}.stat{background:#fff;border:1px solid var(--line);border-radius:12px}
+.stat strong{font-weight:650}
+.customers .customer{min-height:52px}.app .customer.active{background:var(--p);border-color:#c8d9ea}
+.tablebox th{font-size:12px;color:var(--muted);background:var(--bg)}
+.tablebox button{min-width:42px}
+#prodSearch,#rnSearch{width:100%;margin:8px 0 10px}
+#statementMonth{max-width:200px!important}
+.mini{background:var(--bg)}.summary .mini:last-child{background:var(--p)}
+.rn-bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.rn-sync{flex:1 1 220px;border-radius:8px;padding:10px 12px;font-size:13px;background:var(--bg);color:var(--muted)}
+.rn-sync.warn{background:#fdf6e3;color:#7a5a00}.rn-sync.bad{background:#fdf1f0;color:#a53028}
+.rn-compose{padding:14px;background:var(--bg)}.rn-compose input,.rn-compose textarea{width:100%}
+.rn-grid{gap:10px}
+.app button.rn-card{font-weight:400;align-self:start}
+.app button.rn-card:hover{border-color:#b8cbe0;background:#fbfdff}
+.rn-card-icon{color:var(--g);background:var(--bg)}.rn-file-link{color:var(--g)}
+.rn-badge{display:inline-block;margin-top:6px;border-radius:6px;padding:3px 7px;font-size:11.5px;background:var(--p);color:var(--gd)}
+.rn-badge.due{background:#fdf1f0;color:#a53028}.rn-badge.wait{background:#fdf6e3;color:#7a5a00}
+.rn-note{white-space:pre-wrap;margin-top:12px;overflow-wrap:anywhere}.rn-slot{flex:1 1 100%;min-width:0}
+.app button.rn-x,.rn-x{min-height:28px;border:0;background:#eef1f5;border-radius:6px;padding:2px 9px}
+.modalbg{z-index:40}
+/* assistant panel: same palette (it has its own built-in colours) */
+html body #vaPanel{box-shadow:0 12px 36px #1f293733!important;background:#fff!important;border:1px solid var(--line)!important}
+html body #vaPanel>div:first-child{background:var(--p);color:var(--gd)}
+html body #vaPanel>div:first-child button{background:#fff!important;color:var(--gd)!important}
+html body #vaCtx{background:var(--bg);color:var(--muted)}
+}
+@media screen and (min-width:701px){.tabs small{font-size:11px}}
+@media screen and (max-width:700px){
+.app{padding:0 10px calc(92px + env(safe-area-inset-bottom))}
+.top{margin:0 -10px 10px;padding:9px 10px;gap:6px}
+.top .brand{gap:8px}.top .brand h1{font-size:16px}.top .brand small{font-size:11px}.top .logo{padding:8px 11px}
+.top .actions{gap:5px;margin-left:auto}.top .actions button{padding:6px 9px;font-size:13px}
+.app .tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;margin:0;border-width:1px 0 0;border-radius:0;box-shadow:none;overflow:visible;gap:2px;padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+.app .tabs button{flex:1 1 0;min-width:0;padding:5px 1px;min-height:50px}
+.tabs small{display:none}.tabs b{font-size:11px;white-space:nowrap}
+.toast{bottom:calc(84px + env(safe-area-inset-bottom));width:max-content;max-width:92vw}
+html body #syncPill{bottom:calc(70px + env(safe-area-inset-bottom))!important;left:8px!important;min-height:0}
+.quick{padding:14px}.panel.pad{padding:12px}
+.save-actions{grid-template-columns:1fr}
+.stats{grid-template-columns:1fr 1fr!important}
+#detail .actions{width:100%}#detail .actions>*{flex:1 1 130px;max-width:none!important}
+.tablebox table,.tablebox tbody{display:block;width:100%}.tablebox thead{display:none}
+.tablebox tr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:2px 8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0}
+.tablebox td{display:block;border:0!important;padding:0!important;text-align:left}
+.tablebox td[colspan]{grid-column:1/-1}
+#entries td:nth-child(1){grid-area:2/1;font-size:12px;color:var(--muted)}#entries td:nth-child(2){grid-area:1/1;font-weight:650}
+#entries td:nth-child(3){grid-area:2/2;font-size:12px;color:var(--muted);text-align:right}#entries td:nth-child(4){grid-area:1/2;text-align:right;font-weight:700}
+#entries td:nth-child(5){grid-area:1/3/3/4}#entries td[colspan]{grid-area:1/1/2/4}
+#prodRows td:nth-child(1){grid-area:1/1}#prodRows td:nth-child(2){grid-area:2/1;font-size:12.5px}
+#prodRows td:nth-child(3){grid-area:2/2;font-size:12px;color:var(--muted);text-align:right}#prodRows td:nth-child(4){grid-area:1/2;text-align:right;font-weight:700}
+#prodRows td:nth-child(5){grid-area:1/3/3/4}#prodRows td[colspan]{grid-area:1/1/2/4}
+}
+@media screen and (max-width:420px){.top .brand small,.top .logo{display:none}}
+@media screen{
+#prodRows,#entries,#catalogRows,#lines{counter-reset:sr}
+#prodRows tr,#entries tr,#catalogRows .catalog-row,#lines .item{counter-increment:sr}
+#prodRows td:first-child:not([colspan])::before,#entries td:nth-child(2)::before{content:counter(sr) ". ";font-weight:700}
+#lines .item::before,#catalogRows .catalog-row::before{content:counter(sr) ".";grid-column:1/-1;font-weight:700}
+}
+@media screen{
+.scanbox{margin-top:16px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);display:grid;gap:6px}
+.scanrow{display:flex;gap:8px;flex-wrap:wrap}.scanrow input{flex:1 1 200px}
+.pk-row{grid-column:1/-1;grid-row:3;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--muted,#667085)}.pk-row input{width:auto;padding:3px 6px;font-size:12px;min-height:0;height:28px}.exp-tag{color:#c0392b;font-size:11px;font-weight:700}.exp-tag[hidden]{display:none}
+}
 </style></head><body><div id="syncNotice" class="sync-notice"></div>
 <div class="app">
-<header class="top"><div class="brand"><div class="logo">B</div><div><h1>Bhavani Khata</h1><small>Simple customer udhar book</small></div></div><div class="actions"><button class="light" id="bkSettingsBtn" title="Printer settings" aria-label="Printer settings">⚙️</button><button class="green" id="add">+ Customer</button></div></header>
-<nav class="tabs"><button data-tab="quick" class="active">⚡ Quick Entry<small>Voice & bills</small></button><button data-tab="cashbills">💵 Cash Bills<small>Shared bills</small></button><button data-tab="khata">📒 Khata<small>Customers & pending</small></button><button data-tab="products">📦 Products<small>Catalogue & prices</small></button><button data-tab="reminders">📝 Reminders & Notes<small>Saved items & alerts</small></button></nav>
-<div id="page-quick"><section class="composer quick"><div class="head"><div><h2>⚡ Quick entry</h2><small class="muted">Speak or type — AI understands Gujarati • Hindi • English, even with spelling mistakes</small></div></div>
-<button class="bigmic" id="listen">🎙 Tap & speak</button><div id="liveInfo" style="display:none;font-size:13px;margin:0 0 8px;color:var(--g)"></div><div id="micMeter" style="display:none;height:6px;background:#e5e7eb;border-radius:3px;overflow:hidden;margin:-4px 0 8px"><div id="micLevel" style="height:100%;width:0;background:#c62828"></div></div>
-<textarea id="command" placeholder="Example: rakeshbhai na khatama 2kg khand 10kg bajro 5kg chai pati lakho"></textarea>
-<div class="qrow"><div><label for="entryCustomer">Customer (optional — AI picks it from your words)</label><input id="entryCustomer" list="customerOptions" placeholder="Search customer..."><datalist id="customerOptions"></datalist><datalist id="productOptions"></datalist><div id="recentCust" style="margin-top:6px;display:flex;flex-wrap:wrap;gap:4px"></div></div><div><label for="entryDate">Entry date (forgot an entry? pick the old date)</label><input type="date" id="entryDate"></div></div>
-<div class="actions" style="justify-content:flex-start;margin:10px 0;flex-wrap:wrap"><button class="green big" id="understand">✨ Understand</button><button class="light big" id="clearCmd">✕ Clear</button><select id="voiceLanguage" style="width:auto;max-width:230px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff"><option value="gu-IN">Gujarati — live voice (best)</option><option value="hi-IN">Hindi — live voice</option><option value="en-IN">English (India) — live voice</option><option value="en-US">English (US) — live voice</option><option value="vosk">Offline voice (Vosk, experimental)</option><option value="ai">AI Listen (Whisper, backup)</option></select></div>
-<p class="hint">Say customer, products and weights in one go. You can also say the date ("kal", "gaikale"). Check the result below before saving.</p>
-<div class="preview" id="preview"><div class="head"><b id="previewTitle">Review entry</b><button class="light" id="cancel">Cancel</button></div><label class="muted" style="display:block;font-size:12px;margin:7px 0 4px">Customer (edit if needed)</label><input id="draftCustomer" placeholder="Customer name"><div id="custPick"></div><small class="muted" id="previewDesc"></small><div id="parseWarning" class="hint"></div><div id="lines"></div><button class="light" id="addLine">+ Add item</button><div class="head" style="margin-top:12px"><b id="draftTotal">Subtotal ₹0</b><div class="actions"><button class="light" id="cashBill">Cash customer bill</button><button class="green" id="save">Save khata</button></div></div></div></section></div>
-<div id="page-cashbills" style="display:none"><section class="stats"><div class="stat"><small>Today's cash sales</small><strong id="cbToday">₹0</strong></div><div class="stat"><small>This month cash sales</small><strong id="cbMonthTot">₹0</strong></div><div class="stat"><small>Bills this month</small><strong id="cbCount">0</strong></div></section><section class="panel" style="padding:12px"><div class="head"><b>💵 Cash bills (shared with everyone using the app)</b></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><input type="month" id="cbMonth" style="flex:1;min-width:140px"><input id="cbSearch" placeholder="Search customer or product" style="flex:2;min-width:160px"></div><div id="cbList"></div></section></div>
-<div id="page-khata"><section class="stats"><div class="stat"><small>Total pending udhar</small><strong id="total">₹0</strong></div><div class="stat"><small>Customers with balance</small><strong id="count">0</strong></div><div class="stat"><small>Today's entries</small><strong id="today">0</strong></div><div class="stat"><small>Today's cash bills</small><strong id="cashToday">₹0</strong></div></section>
-<div class="layout" id="layout"><aside class="panel listPanel"><div class="head"><h2>Customers</h2><small class="muted" id="customerCount">0</small></div><input id="search" placeholder="Search customer..."><div class="customers" id="customers"></div></aside>
-<main class="panel detailPanel"><div id="noCustomer" class="empty">📒<br><b>Select a customer</b><br><small>Choose a name to view their khata.</small></div><div id="detail" style="display:none"><div class="head"><div><button class="light mobileBack" id="back" style="display:none">← Customers</button><h2 id="name"></h2><small class="muted" id="phone"></small></div><div class="actions"><input id="statementMonth" type="month" style="width:auto;max-width:145px;padding:8px"><button class="light" id="pdfLedger">Monthly statement</button><button class="light" id="edit">Edit</button></div></div><div class="summary"><div class="mini"><small>Past months pending</small><b id="past">₹0</b></div><div class="mini"><small>This month pending</small><b id="month">₹0</b></div><div class="mini"><small>Grand total pending</small><b class="greenText" id="balance">₹0</b></div></div><div class="head"><h2>Khata entries</h2><small class="muted" id="entryCount"></small></div><div class="tablebox"><table><thead><tr><th>Date</th><th>Product / details</th><th>Type</th><th class="right">Amount</th><th></th></tr></thead><tbody id="entries"></tbody></table></div></div>
+<header class="top"><div class="brand"><div class="logo">B</div><div><h1>Bhavani Khata</h1><small>Bhavani Provision Store</small></div></div><div class="actions"><button class="light" id="bkSettingsBtn" title="Printer settings" aria-label="Printer settings">⚙️</button><button class="green" id="add">+ Customer</button></div></header>
+<nav class="tabs"><button data-tab="quick" class="active"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/></svg></span><b>Quick Entry</b><small>Speak or type a sale</small></button><button data-tab="cashbills"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></span><b>Cash Bills</b><small>Paid bills</small></button><button data-tab="khata"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4a2 2 0 0 1 2-2h12v18H7a2 2 0 0 0-2 2z"/><path d="M9 7h6"/></svg></span><b>Khata</b><small>Who has to pay</small></button><button data-tab="products"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="m3 7.5 9 4.5 9-4.5M12 12v9"/></svg></span><b>Products</b><small>Price list</small></button><button data-tab="reminders"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></span><b>Reminders</b><small>Notes & photos</small></button></nav>
+<div id="page-quick"><section class="composer quick"><div class="head"><div><h2>New entry</h2><small class="muted">Udhar sale, cash bill or money received — Gujarati, Hindi or English</small></div></div><details class="howto"><summary>How to make an entry</summary><ol><li><b>Speak or type</b> the customer, items and weights in one sentence.</li><li>Press <b>Understand</b>. Nothing is saved yet.</li><li>Check the list, then press <b>Save to Khata</b> (udhar) or <b>Cash customer bill</b> (paid now).</li></ol></details><div class="step"><span>1</span>Speak or type</div><label class="vlang" for="voiceLanguage">Voice language <select id="voiceLanguage"><option value="gu-IN">Gujarati — live voice (best)</option><option value="hi-IN">Hindi — live voice</option><option value="en-IN">English (India) — live voice</option><option value="en-US">English (US) — live voice</option><option value="vosk">Offline voice (Vosk, experimental)</option><option value="ai">AI Listen (Whisper, backup)</option></select></label><button class="bigmic" id="listen">🎙 Tap & speak</button><div id="liveInfo" style="display:none;font-size:13px;margin:0 0 8px;color:var(--g)"></div><div id="micMeter" style="display:none;height:6px;background:#e5e7eb;border-radius:3px;overflow:hidden;margin:-4px 0 8px"><div id="micLevel" style="height:100%;width:0;background:#c62828"></div></div><textarea id="command" placeholder="Example: rakeshbhai na khatama 2kg khand 10kg bajro 5kg chai pati lakho"></textarea><div class="examples"><span><b>Udhar:</b> Rakeshbhai na khatama 2kg khand lakho</span><span><b>Cash:</b> cash bill 5kg bajro 200rs</span><span><b>Money received:</b> Ajay e 500 rupiya aapya</span></div><div class="step"><span>2</span>Customer and date <em>optional</em></div><div class="qrow"><div><label for="entryCustomer">Customer name (optional)</label><input id="entryCustomer" list="customerOptions" placeholder="Search customer..."><datalist id="customerOptions"></datalist><datalist id="productOptions"></datalist><div id="recentCust" style="margin-top:6px;display:flex;flex-wrap:wrap;gap:4px"></div></div><div><label for="entryDate">Date (change it for an old entry)</label><input type="date" id="entryDate"></div></div><div class="main-actions"><button class="green big" id="understand">✨ Understand</button><button class="light big" id="clearCmd">Clear</button></div><div class="scanbox"><b>Scan barcode</b><small class="muted">For company-packed products: scan the pack and it is added to this bill with its MRP. Loose items: type or speak above.</small><div class="scanrow"><button class="green" id="scanCam" type="button">Open camera scanner</button><input id="scanCode" inputmode="numeric" autocomplete="off" placeholder="Barcode scanner / type code, press Enter"><button class="light" id="scanAdd" type="button">Add</button></div></div><div class="preview" id="preview"><div class="step"><span>3</span>Check and save</div><div class="head"><b id="previewTitle">Review entry</b><button class="light" id="cancel">Cancel</button></div><label class="muted" style="display:block;font-size:12px;margin:7px 0 4px">Customer (edit if needed)</label><input id="draftCustomer" placeholder="Customer name"><div id="custPick"></div><small class="muted" id="previewDesc"></small><div id="parseWarning" class="hint"></div><div id="lines"></div><button class="light" id="addLine">+ Add another item</button><div class="head" style="margin-top:12px"><b id="draftTotal">Subtotal ₹0</b><div class="actions save-actions"><button class="amber big" id="cashBill">Cash customer bill<small>Paid now</small></button><button class="green big" id="save">Save to Khata<small>Udhar / payment</small></button></div></div></div></section></div>
+<div id="page-cashbills" style="display:none"><section class="stats"><div class="stat"><small>Today's cash sales</small><strong id="cbToday">₹0</strong></div><div class="stat"><small>This month cash sales</small><strong id="cbMonthTot">₹0</strong></div><div class="stat"><small>Bills this month</small><strong id="cbCount">0</strong></div></section><section class="panel pad"><div class="head"><div><h2>Cash bills</h2><small class="muted">Shared with everyone using this app</small></div></div><details class="howto"><summary>How cash bills work</summary><ol><li>Make one from <b>Quick Entry</b> with <b>Cash customer bill</b>.</li><li><b>Open / Edit</b> to share, print or change a bill.</li><li>Customer will pay later? Press <b>Add to Khata</b>.</li></ol></details><div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><input type="month" id="cbMonth" style="flex:1;min-width:140px"><input id="cbSearch" placeholder="Search customer or product" style="flex:2;min-width:160px"></div><div id="cbList"></div></section></div>
+<div id="page-khata"><details class="howto"><summary>How to use Khata</summary><ol><li>Tap a customer to see every entry and the pending amount.</li><li>To <b>add udhar or money received</b>, use <b>Quick Entry</b>.</li><li><b>Statement PDF</b> makes the monthly bill to share.</li></ol></details><section class="stats"><div class="stat"><small>Total pending udhar</small><strong id="total">₹0</strong></div><div class="stat"><small>Customers with balance</small><strong id="count">0</strong></div><div class="stat"><small>Today's entries</small><strong id="today">0</strong></div><div class="stat"><small>Today's cash bills</small><strong id="cashToday">₹0</strong></div></section>
+<div class="layout" id="layout"><aside class="panel listPanel"><div class="head"><h2>Customers</h2><small class="muted" id="customerCount">0</small></div><input id="search" placeholder="Search name or mobile..."><div class="customers" id="customers"></div></aside>
+<main class="panel detailPanel"><div id="noCustomer" class="empty">📒<br><b>Select a customer</b><br><small>Choose a name to view their khata.</small></div><div id="detail" style="display:none"><div class="head"><div><button class="light mobileBack" id="back" style="display:none">← All customers</button><h2 id="name"></h2><small class="muted" id="phone"></small></div><div class="actions"><input id="statementMonth" type="month" style="width:auto;max-width:145px;padding:8px"><button class="green" id="pdfLedger">Statement PDF</button><button class="light" id="edit">Edit customer</button></div></div><div class="summary"><div class="mini"><small>Past months pending</small><b id="past">₹0</b></div><div class="mini"><small>This month pending</small><b id="month">₹0</b></div><div class="mini"><small>Grand total pending</small><b class="greenText" id="balance">₹0</b></div></div><div class="head"><h2>Khata entries</h2><small class="muted" id="entryCount"></small></div><div class="tablebox"><table><thead><tr><th>Date</th><th>Product / details</th><th>Type</th><th class="right">Amount</th><th></th></tr></thead><tbody id="entries"></tbody></table></div></div>
 
 </main></div></div>
-<div id="page-products" style="display:none"><section class="panel" style="padding:14px"><div class="head"><h2>Products</h2><div class="actions"><input id="prodSearch" placeholder="Search Gujarati / English / Hindi name…" style="max-width:270px"><button class="green" id="prodAdd">+ Add product</button></div></div><div class="hint" id="prodCount"></div><div class="tablebox"><table><thead><tr><th>Product</th><th>English / Hindi</th><th>Unit</th><th class="right">Price</th><th></th></tr></thead><tbody id="prodRows"></tbody></table></div></section></div>
-<div id="page-reminders" style="display:none"><section class="panel" style="padding:14px"><div class="head"><div><h2>📝 Reminders & Notes</h2><div class="hint">Your saved images, bills, documents and notes are stored in Google Sheets and Drive.</div></div><div class="actions" style="gap:6px"><button class="light" id="rnNotify" style="padding:7px 9px;font-size:12px">🔔 Notifications</button><button class="green" id="rnAdd" style="padding:7px 11px;font-size:12px">＋ Add new</button></div></div><div class="rn-compose" id="rnCompose" hidden><label class="fld" for="rnTitle">Title</label><input id="rnTitle" maxlength="120" placeholder="e.g. Customer bill / Supplier payment"><label class="fld" for="rnNote">Note</label><textarea id="rnNote" placeholder="Write your note or reminder…"></textarea><label class="fld" for="rnFiles">Attach bill images, photos or documents</label><input id="rnFiles" type="file" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.csv"><div class="hint" id="rnFilesHint">You can attach multiple files. Files are stored in Google Drive; note details are stored in Google Sheets.</div><label class="fld" for="rnWhen">Reminder date & time (optional)</label><input id="rnWhen" type="datetime-local"><div class="actions" style="justify-content:flex-start;margin-top:12px"><button class="green" id="rnSave">Save</button><button class="light" id="rnClear">Cancel</button></div></div><div class="head" style="margin-top:14px"><h2>Saved items</h2><input id="rnSearch" placeholder="Search…" style="max-width:220px"></div><div id="rnList" class="rn-grid"><div class="empty">Loading saved items…</div></div></section></div>
+<div id="page-products" style="display:none"><section class="panel pad"><div class="head"><div><h2>Products</h2><small class="muted">Your price list</small></div><button class="green" id="prodAdd">+ Add product</button></div><details class="howto"><summary>How prices are used</summary><ol><li>Save the selling price once.</li><li>Entries without a spoken price use this saved price.</li><li>Press <b>Edit</b> to change a price. Old bills stay the same.</li></ol></details><input id="prodSearch" placeholder="Search Gujarati / English / Hindi name…"><div class="hint" id="prodCount"></div><div class="tablebox"><table><thead><tr><th>Product</th><th>English / Hindi</th><th>Unit</th><th class="right">Price</th><th></th></tr></thead><tbody id="prodRows"></tbody></table></div></section></div>
+<div id="page-reminders" style="display:none"><section class="panel pad"><div class="head"><div><h2>Reminders & Notes</h2><small class="muted">Bill photos, documents, notes and alerts</small></div><button class="green" id="rnAdd">+ New note</button></div><div class="rn-bar"><div id="rnSync" class="rn-sync" role="status"></div><button class="light" id="rnRefresh">Refresh</button><button class="light" id="rnNotify">Allow alerts</button></div><details class="howto"><summary>How reminders work</summary><ol><li>Press <b>New note</b>, write it, and add photos if you like.</li><li>Pick a date and time to get an alert (the app must be open).</li><li>Saved on this phone at once, then copied to Google Sheets and Drive.</li></ol></details><div class="rn-compose" id="rnCompose" hidden><label class="fld" for="rnTitle">Title</label><input id="rnTitle" maxlength="120" placeholder="e.g. Supplier payment"><label class="fld" for="rnNote">Note</label><textarea id="rnNote" placeholder="Write your note…"></textarea><label class="fld" for="rnFiles">Photos or documents</label><input id="rnFiles" type="file" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.csv"><div id="rnDraftFiles" class="rn-files"></div><div class="hint" id="rnFilesHint">Photos are made smaller automatically. Other files: up to 4 MB each.</div><label class="fld" for="rnWhen">Remind me on (optional)</label><input id="rnWhen" type="datetime-local"><div class="main-actions"><button class="green big" id="rnSave">Save</button><button class="light big" id="rnClear">Cancel</button></div></div><input id="rnSearch" placeholder="Search notes…"><div id="rnList" class="rn-grid"></div></section></div>
 <div id="printArea"></div></div>
 <div class="modalbg" id="modalbg"><div class="modal"><h3 id="modalTitle">Add customer</h3><label>Customer name</label><input id="customerName" placeholder="e.g. Rakeshbhai"><label>Mobile (optional)</label><input id="customerPhone" placeholder="Mobile number"><div class="actions" style="justify-content:flex-end;margin-top:15px"><button class="light" id="closeModal">Cancel</button><button class="green" id="saveCustomer">Save</button></div></div></div><div class="modalbg" id="productModalBg"><div class="modal" style="width:min(620px,100%)"><div class="head"><h3 style="margin:0">Product price list</h3><button class="light" id="closeProducts">Close</button></div><p class="hint">Add each product's normal selling price. AI entry can use this price when the spoken command does not include an amount. Missing prices must be filled before saving.</p><input id="catalogSearch" placeholder="Search product name..." style="margin:8px 0"><div class="hint" id="catalogCount"></div><div id="catalogRows" class="catalog-list"></div><div class="actions" style="justify-content:space-between;margin-top:12px"><button class="light" id="addProductRow">+ Add product</button><button class="green" id="saveProducts">Save product list</button></div></div></div><div class="modalbg" id="prodModalBg"><div class="modal"><h3 id="prodModalTitle" style="margin:0 0 6px">Edit product</h3>
 <label class="fld">Product name (Gujarati — shown on bills)</label><input id="pName"><label class="fld">English name</label><input id="pEn" placeholder="Sugar"><label class="fld">Hindi name</label><input id="pHi" placeholder="चीनी">
@@ -260,10 +368,11 @@ let syncBusy=false;
 let retryTimer=null;
 let bootstrapped=false;
 let refreshBusy=false;
+let dataVersion=null,lastFull=0,retryMs=3000,retryT=null;
 function readPending(){try{return JSON.parse(localStorage.getItem('bhavani_khata_pending')||'[]')}catch{return[]}}
 function storePending(){try{localStorage.setItem('bhavani_khata_pending',JSON.stringify(pendingOps))}catch(e){console.error('Could not store offline queue',e)}}
 function saveLocalCache(){try{localStorage.setItem(STORE,JSON.stringify(db))}catch(e){toast('Temporary phone storage is full. Keep internet connected.');console.error(e)}}
-const APPS_SCRIPT_URL='https://script.google.com/macros/s/AKfycbzL-u1RGC0VGgnyqN9H7hiQyui2IFv_-giWeZRML0K-Wx6GDR21KIWP8G-JnAib6Qg/exec';
+const APPS_SCRIPT_URL='https://script.google.com/macros/s/AKfycbwK22nxD2bqMyX-Zi7Q0TsLQkjtBQfuQpWjNxx2xfGa9vdqvrpSX7jA6CqOE4lo_-bTiQ/exec';
 function apiUrl(){return APPS_SCRIPT_URL.includes('/exec')?APPS_SCRIPT_URL:''}
 function setSyncStatus(){
  const el=document.getElementById('syncNotice'); if(!el)return;
@@ -348,30 +457,55 @@ async function refreshFromSheet(){
 db=mergePendingInto(server);
  serverBase={customers:server.customers||[],products:server.products||[],entries:server.entries||[],cashBills:server.cashBills||[]};
  lastSnapshot=JSON.parse(JSON.stringify(db));
- bootstrapped=true;
+ bootstrapped=true;dataVersion=(typeof res.version==='number')?res.version:null;lastFull=Date.now();
  saveLocalCache();render();updateCustomerOptions();setSyncStatus();
  return true;
  } finally { refreshBusy=false; }
 }
+/* Keep only the newest change per record, so repeated edits upload once. */
+function compactPending(){
+ const kind=a=>/Customer$/.test(a)?'c':/Product$/.test(a)?'p':/CashBill$/.test(a)?'b':'e',key=op=>op&&op.action?kind(op.action)+':'+(op.item?op.item.id:op.id):null,last=new Map();
+ pendingOps.forEach((op,i)=>{const k=key(op);if(k)last.set(k,i)});
+ const keep=pendingOps.filter((op,i)=>{const k=key(op);return !k||last.get(k)===i});
+ if(keep.length!==pendingOps.length){pendingOps=keep;storePending()}
+}
 async function trySync(){
  if(syncBusy||!navigator.onLine||!apiUrl()||!pendingOps.length)return;
- syncBusy=true;setSyncStatus();
+ syncBusy=true;setSyncStatus();let sent=0,ver=null,skipped=0;
  try{
   while(pendingOps.length&&navigator.onLine){
+   compactPending();
    const batch=pendingOps.slice(0,100);
    const res=await callAI({action:'batch',ops:batch},60000);
    if(!res||res.ok!==true)throw new Error(res?.error||'Save was not confirmed');
    pendingOps.splice(0,batch.length);storePending();setSyncStatus();
+   sent++;ver=(typeof res.version==='number')?res.version:null;skipped+=Number(res.skipped||0);
   }
-  await refreshFromSheet();window.__bkSyncErr='';
- }catch(err){window.__bkSyncErr=String(err&&err.message||err);console.warn('Khata sync pending:',err)}
+  /* If only this phone wrote (version went up by exactly our batches) and nothing was skipped, local data is already exact: no full download. */
+  if(dataVersion!==null&&ver!==null&&!skipped&&ver===dataVersion+sent){dataVersion=ver}
+  else await refreshFromSheet();
+  window.__bkSyncErr='';retryMs=3000;
+ }catch(err){
+  window.__bkSyncErr=String(err&&err.message||err);console.warn('Khata sync pending:',err);
+  clearTimeout(retryT);retryT=setTimeout(trySync,retryMs);retryMs=Math.min(retryMs*2,30000);
+ }
  finally{syncBusy=false;setSyncStatus();}
+}
+/* Tiny check: download everything only when another device changed something (or every 5 minutes as a safety net). */
+async function versionCheck(){
+ if(!apiUrl()||!navigator.onLine||refreshBusy||syncBusy||pendingOps.length)return;
+ try{const r=await jsonp({action:'version'});
+  if(r&&r.auth===false)return;
+  if(r&&r.ok===true&&typeof r.version==='number'&&dataVersion!==null&&r.version===dataVersion&&Date.now()-lastFull<300000)return;
+ }catch(e){return}
+ refreshFromSheet().catch(err=>console.warn('Background refresh:',err));
 }
 async function connectAndLoad(){
  if(!apiUrl()){serverBase=null;setSyncStatus();return}
  try{await refreshFromSheet();await trySync()}catch(e){serverBase=null;setSyncStatus();console.warn('Google Sheets connection:',e)}
 }
-function scheduleRetry(){if(retryTimer)clearInterval(retryTimer);retryTimer=setInterval(()=>{if(!navigator.onLine||!apiUrl())return;if(pendingOps.length)trySync();else refreshFromSheet().catch(err=>console.warn('Background refresh:',err))},20000)}
+function scheduleRetry(){if(retryTimer)clearInterval(retryTimer);retryTimer=setInterval(()=>{if(!navigator.onLine||!apiUrl())return;if(pendingOps.length)trySync();else versionCheck()},15000)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(pendingOps.length)trySync();else versionCheck()}});
 window.addEventListener('online',()=>{setSyncStatus();connectAndLoad()});
 window.addEventListener('offline',setSyncStatus);
 function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
@@ -1044,7 +1178,7 @@ function billName(l){return canonName(l)}
 function receiptHTML(o){return `<div class="rc-head"><div class="rc-name">${SHOP.name}</div><div>${SHOP.addr}</div><div>Mobile: ${SHOP.mob}</div></div><div class="rc-line"></div>
 <div class="rc-meta"><span>${o.metaL}</span><span>${o.metaR||''}</span></div>${o.who?`<div class="rc-who">Customer: <b>${esc(o.who)}</b></div>`:''}
 <div class="rc-title">${o.title}</div>
-<table><thead><tr><th>${o.first}</th><th>Product</th><th class="r">Qty</th><th class="r">Amount</th></tr></thead><tbody>${o.rows.map(r=>`<tr><td>${r[0]}</td><td>${esc(r[1])}</td><td class="r">${esc(r[2])}</td><td class="r">${r[3]}</td></tr>`).join('')||'<tr><td colspan="4">No purchases</td></tr>'}</tbody></table>
+<table><thead><tr><th>${o.first}</th><th>Product</th><th class="r">Qty</th><th class="r">Amount</th></tr></thead><tbody>${o.rows.map((r,i)=>`<tr><td>${o.first==='Date'?(i+1)+'. ':''}${r[0]}</td><td>${esc(r[1])}</td><td class="r">${esc(r[2])}</td><td class="r">${r[3]}</td></tr>`).join('')||'<tr><td colspan="4">No purchases</td></tr>'}</tbody></table>
 ${(o.extra||[]).map(x=>`<div class="rc-sum"><span>${x[0]}</span><span>${x[1]}</span></div>`).join('')}
 <div class="rc-total"><span>${o.totalLabel}</span><span>${o.total}</span></div><div class="rc-foot">Thank you for shopping with us!<br>Please visit again</div>`}
 let billCtx=null;const NC='bhavani_names_v1';
@@ -2014,7 +2148,7 @@ function openPast(){
  a.forEach(x=>{const d=document.createElement('div');d.style.cssText='border:1px solid var(--line);border-radius:10px;padding:9px;margin:7px 0;cursor:pointer';
   const t=new Date(x.ts),day=fmt(x.date);if(day!==last){last=day;const h=document.createElement('b');h.textContent=day;h.style.cssText='display:block;margin-top:10px';b.appendChild(h)}
   const hd=document.createElement('div');hd.style.cssText='display:flex;justify-content:space-between;font-weight:700';hd.innerHTML='<span></span><span>'+money(x.total)+'</span>';hd.firstChild.textContent=(x.who||'Cash customer')+' · '+t.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
-  const it=document.createElement('div');it.className='hint';it.textContent=x.lines.map(l=>billName(l)+(qtyText(l)?' ('+qtyText(l)+')':'')+' ₹'+l.amount).join(' · ');
+  const it=document.createElement('div');it.className='hint';it.textContent=x.lines.map((l,n)=>(n+1)+'. '+billName(l)+(qtyText(l)?' ('+qtyText(l)+')':'')+' ₹'+l.amount).join(' · ');
   d.append(hd,it);d.onclick=()=>reopen(x);b.appendChild(d)});
  m.classList.add('show')}
 
@@ -2095,7 +2229,7 @@ function open(){
  const tot=()=>{const s=R.reduce((n,r)=>n+(Number(r.amt)||0),0);$('ebTot').textContent=(o.totalLabel||'TOTAL')+': '+money(origTotal+(s-origSum));return s};
  const draw=()=>{const box=$('ebRows');box.innerHTML='';
   R.forEach((r,i)=>{const d=document.createElement('div');d.style.cssText='border:1px solid var(--line);border-radius:10px;padding:8px;margin:8px 0';
-   d.innerHTML='<div style="display:flex;gap:6px"><input class="en" placeholder="Product" style="flex:1"><button class="red ex">✕</button></div><div style="display:flex;gap:6px;margin-top:6px"><input class="eq" placeholder="Qty (250g)" style="flex:1"><input class="er" type="number" min="0" step="0.01" placeholder="Rate ₹/kg·L·pc" style="flex:1"><input class="ea" type="number" min="0" step="0.01" placeholder="Price ₹" style="flex:1"></div>';
+   d.innerHTML='<div style="display:flex;gap:6px;align-items:center"><b>'+(i+1)+'.</b><input class="en" placeholder="Product" style="flex:1"><button class="red ex">✕</button></div><div style="display:flex;gap:6px;margin-top:6px"><input class="eq" placeholder="Qty (250g)" style="flex:1"><input class="er" type="number" min="0" step="0.01" placeholder="Rate ₹/kg·L·pc" style="flex:1"><input class="ea" type="number" min="0" step="0.01" placeholder="Price ₹" style="flex:1"></div>';
    const en=d.querySelector('.en'),eq=d.querySelector('.eq'),er=d.querySelector('.er'),ea=d.querySelector('.ea');en.value=r.n;eq.value=r.q;er.value=r.rate;ea.value=r.amt||'';
    en.oninput=()=>r.n=en.value;
    const calc=()=>{r.q=eq.value;r.rate=er.value;const b=base(eq.value),rt=parseFloat(er.value);if(b!==null&&rt>0){r.amt=Math.ceil(rt*b-1e-9);ea.value=r.amt}tot()};
@@ -2154,7 +2288,7 @@ function cashPage(){
   const tr=b.status==='transferred',cust=tr&&(db.customers.find(c=>c.id===b.transferredTo)||{}).name;
   d.innerHTML='<div class="cbTop"><b></b><b></b></div><div class="hint cbIt"></div><div class="cbAct"><button class="light cbV">👁 Open / Edit</button><button class="green cbT"></button></div>';
   d.querySelector('.cbTop b').textContent=b.customerName||'Cash customer';d.querySelectorAll('.cbTop b')[1].textContent=money(b.total);
-  d.querySelector('.cbIt').textContent=b.items.map(i=>canonName(i)+(qtyText(i)?' ('+qtyText(i)+')':'')+' '+money(i.amount)).join(' · ');
+  d.querySelector('.cbIt').textContent=b.items.map((i,n)=>(n+1)+'. '+canonName(i)+(qtyText(i)?' ('+qtyText(i)+')':'')+' '+money(i.amount)).join(' · ');
   const t=d.querySelector('.cbT');if(tr){t.textContent='✔ In khata: '+(cust||'customer');t.disabled=true;t.className='light cbT'}else t.textContent='➡ Add to Khata';
   d.querySelector('.cbV').onclick=()=>bkOpenCashBill(b);t.onclick=()=>transferUI(b.id);box.appendChild(d)})}
 window.bkCashPage=cashPage;
@@ -2166,7 +2300,7 @@ function transferUI(billId){
  m.innerHTML='<div class="modal"><h3>➡ Add cash bill to khata</h3><label class="muted" style="font-size:12px">Choose customer</label><select id="trCust"></select><div id="trInfo" style="margin:10px 0"></div><div id="trSure" class="hint" style="display:none;background:#fff6e0;border-radius:10px;padding:8px"></div><div class="actions" style="justify-content:flex-end;margin-top:12px"><button class="light" id="trNo">Cancel</button><button class="green" id="trGo">Continue</button></div></div>';
  document.body.appendChild(m);const sel=$('trCust');sel.innerHTML='<option value="">— select customer —</option>'+db.customers.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>').join('');
  const guess=db.customers.find(c=>b.customerName&&c.name.toLowerCase()===b.customerName.toLowerCase());if(guess)sel.value=guess.id;
- $('trInfo').innerHTML='<b>'+fmt(b.date)+'</b> · '+esc(b.customerName||'Cash customer')+'<br>'+b.items.map(i=>esc(canonName(i))+(qtyText(i)?' ('+esc(qtyText(i))+')':'')+' — '+money(i.amount)).join('<br>')+'<br><b>Total '+money(b.total)+'</b>';
+ $('trInfo').innerHTML='<b>'+fmt(b.date)+'</b> · '+esc(b.customerName||'Cash customer')+'<br>'+b.items.map((i,n)=>(n+1)+'. '+esc(canonName(i))+(qtyText(i)?' ('+esc(qtyText(i))+')':'')+' — '+money(i.amount)).join('<br>')+'<br><b>Total '+money(b.total)+'</b>';
  let step=0;$('trNo').onclick=()=>m.remove();
  $('trGo').onclick=()=>{const c=db.customers.find(x=>x.id===sel.value);
   if(!c)return toast('Please select a customer.');
@@ -2366,106 +2500,471 @@ window.bkTranslit=conv;
 })();
 
 </script><script>
-/* ===== v23: Google Sheets-backed Reminders & Notes; separate from Khata dashboard ===== */
+/* ===== v24: Reminders & Notes — saved on this phone first, then synced to Google Sheets + Drive ===== */
 (function(){
 'use strict';
 const $=id=>document.getElementById(id);
-let rnObjectUrls=[],rnBlobCache=new Map(),rnEditingId=null,rnBusy=false,rnLegacyDB=null,rnSwReg=null;
-const RN_DB='bhavani_reminders_v1',RN_STORE='items';
-/* Retain the previous local-store helpers for compatibility and safe migration. */
-function openRNDB(){return new Promise((resolve,reject)=>{if(!('indexedDB'in window))return reject(new Error('IndexedDB unavailable'));const q=indexedDB.open(RN_DB,1);q.onupgradeneeded=()=>{if(!q.result.objectStoreNames.contains(RN_STORE))q.result.createObjectStore(RN_STORE,{keyPath:'id'})};q.onsuccess=()=>{rnLegacyDB=q.result;resolve(rnLegacyDB)};q.onerror=()=>reject(q.error||new Error('Could not open local reminder backup'))})}
-function rnStore(mode='readonly'){if(!rnLegacyDB)throw new Error('Local reminder backup is not open');return rnLegacyDB.transaction(RN_STORE,mode).objectStore(RN_STORE)}
-function rnPut(item){return new Promise((resolve,reject)=>{const q=rnStore('readwrite').put(item);q.onsuccess=()=>resolve(item);q.onerror=()=>reject(q.error)})}
-function rnDelete(id){return new Promise((resolve,reject)=>{const q=rnStore('readwrite').delete(id);q.onsuccess=()=>resolve();q.onerror=()=>reject(q.error)})}
-function rnEsc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+const DB_NAME='bk_reminders_v2',OLD_DB='bhavani_reminders_v1';
+const MAX_FILE=4*1024*1024,MAX_BATCH_BYTES=8*1024*1024,MAX_BATCH_FILES=12;
+const HINT='Photos are made smaller automatically. Other files: up to 4 MB each.';
+const items=new Map(),memBlobs=new Map();
+let idb=null,sig='',editingId=null,draftFiles=[],removedIds=[],saving=false,syncing=false,again=false,lastSync=0,netError='',swReg=null,renderNo=0,urls=[];
 
-function rnApi(payload,timeout){
- const base=apiUrl();if(!base) return Promise.reject(new Error('Google Apps Script URL is not configured.'));
- if(!navigator.onLine)return Promise.reject(new Error('Internet connection is required to access Google Sheets.'));
- const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),timeout||90000);
- const body=sessionStorage.getItem('bk_pass')?{...payload,key:sessionStorage.getItem('bk_pass')}:payload;
- return fetch(base,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),signal:ctl.signal})
-  .then(r=>r.json()).then(j=>{if(j&&j.auth===false){bkAuthFail();throw new Error('Shop passcode is required.')}if(!j||!j.ok)throw new Error(j&&j.error||'Google Sheets request failed');return j})
+/* ---------- local storage (IndexedDB) ---------- */
+function openDB(name,upgrade){return new Promise(res=>{try{const q=indexedDB.open(name,1);q.onupgradeneeded=()=>upgrade(q.result);q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)}catch(e){res(null)}})}
+function tx(store,mode,fn){return new Promise((res,rej)=>{const t=idb.transaction(store,mode),q=fn(t.objectStore(store));t.oncomplete=()=>res(q&&q.result);t.onerror=t.onabort=()=>rej(t.error)})}
+async function put(item){items.set(item.id,item);if(idb)await tx('items','readwrite',s=>s.put(item))}
+async function drop(id){const it=items.get(id);items.delete(id);if(!idb)return;await tx('items','readwrite',s=>s.delete(id));for(const f of (it&&it.files)||[])await dropBlob(f.id)}
+async function putBlob(id,blob){memBlobs.set(id,blob);if(idb)await tx('blobs','readwrite',s=>s.put(blob,id))}
+async function getBlob(id){if(memBlobs.has(id))return memBlobs.get(id);if(!idb)return null;const b=await tx('blobs','readonly',s=>s.get(id));if(b)memBlobs.set(id,b);return b||null}
+async function dropBlob(id){memBlobs.delete(id);if(idb)await tx('blobs','readwrite',s=>s.delete(id))}
+async function setSig(v){sig=v||'';if(idb)await tx('meta','readwrite',s=>s.put(sig,'sig'))}
+async function loadLocal(){
+ idb=await openDB(DB_NAME,d=>{d.createObjectStore('items',{keyPath:'id'});d.createObjectStore('blobs');d.createObjectStore('meta')});
+ if(!idb)return;
+ (await tx('items','readonly',s=>s.getAll())||[]).forEach(x=>items.set(x.id,x));
+ sig=await tx('meta','readonly',s=>s.get('sig'))||'';
+ if(!await tx('meta','readonly',s=>s.get('migrated'))){await migrateOld();await tx('meta','readwrite',s=>s.put(1,'migrated'))}
+}
+/* Copy notes kept by the previous version. Anything Google Sheets does not already have is uploaded after the first check. */
+async function migrateOld(){
+ try{const old=await openDB(OLD_DB,d=>d.createObjectStore('items',{keyPath:'id'}));if(!old||!old.objectStoreNames.contains('items'))return;
+  const list=await new Promise(res=>{const q=old.transaction('items').objectStore('items').getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res([])});
+  for(const o of list){if(!o||!o.id||items.has(o.id))continue;const files=[];let driveOnly=false;
+   for(const f of (o.files||[])){if(f.blob){const id=newId('local');await putBlob(id,f.blob);files.push({id,name:f.name||'attachment',type:f.type||f.blob.type,size:f.blob.size,local:true})}else if(f.id){driveOnly=true;files.push(f)}}
+   await put({id:o.id,title:o.title||'',note:o.note||'',files,remindAt:o.remindAt?new Date(o.remindAt).getTime():0,notifiedAt:Number(o.notifiedAt||0),createdAt:Number(o.createdAt)||Date.now(),updatedAt:Number(o.updatedAt||o.createdAt)||Date.now(),ver:1,legacy:!driveOnly})}
+  old.close();
+ }catch(e){console.warn('Old notes could not be copied yet',e)}
+}
+
+/* ---------- helpers ---------- */
+function newId(p){return p+'_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8)}
+function fmtDate(v){const d=new Date(Number(v));return v&&!Number.isNaN(d.getTime())?d.toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'}):''}
+function fmtBytes(n){n=Number(n)||0;return n<1024?n+' B':n<1048576?(n/1024).toFixed(0)+' KB':(n/1048576).toFixed(1)+' MB'}
+function isImg(f){return String((f&&f.type)||'').startsWith('image/')}
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+function toBase64(blob){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const v=String(r.result);res(v.slice(v.indexOf(',')+1))};r.onerror=()=>rej(r.error);r.readAsDataURL(blob)})}
+function fromBase64(data,type){const raw=atob(data),b=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)b[i]=raw.charCodeAt(i);return new Blob([b],{type:type||'application/octet-stream'})}
+async function shrink(file){
+ if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size<600*1024)return file;
+ try{const src=URL.createObjectURL(file),im=new Image();await new Promise((res,rej)=>{im.onload=res;im.onerror=rej;im.src=src});
+  const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+  const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(src);
+  const out=await new Promise(res=>c.toBlob(res,'image/jpeg',.82));
+  return out&&out.size<file.size?new File([out],file.name.replace(/\.\w+$/,'')+'.jpg',{type:'image/jpeg'}):file;
+ }catch(e){return file}
+}
+
+/* ---------- Google Sheets ---------- */
+function api(payload,timeout){
+ const base=apiUrl();if(!base)return Promise.reject(new Error('Apps Script URL is not set.'));
+ const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),timeout||60000),pass=sessionStorage.getItem('bk_pass');
+ return fetch(base,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(pass?{...payload,key:pass}:payload),signal:ctl.signal})
+  .then(r=>r.json()).catch(e=>{const x=new Error('Cannot reach Google Sheets right now.');x.network=true;throw x})
+  .then(j=>{if(j&&j.auth===false){bkAuthFail();const x=new Error('Shop passcode is required.');x.network=true;throw x}if(!j||!j.ok)throw new Error((j&&j.error)||'Google Sheets request failed');return j})
   .finally(()=>clearTimeout(timer));
 }
-function rnSort(items){return (items||[]).slice().sort((a,b)=>(b.updatedAt||b.createdAt)-(a.updatedAt||a.createdAt))}
-function rnCacheAll(){return rnLegacyAll().then(rnSort)}
-async function rnCachePutAll(items){if(!rnLegacyDB)return;await new Promise((resolve,reject)=>{const tx=rnLegacyDB.transaction(RN_STORE,'readwrite'),st=tx.objectStore(RN_STORE);st.clear();rnSort(items).forEach(x=>st.put(x));tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
-async function rnAll(){const r=await rnApi({action:'reminderslist'});const items=rnSort(r.items||[]);await rnCachePutAll(items);rnLastRefresh=Date.now();return items}
-let rnLastRefresh=0,rnRefreshBusy=false;
-async function rnRefreshCache(){if(rnRefreshBusy||!navigator.onLine)return;rnRefreshBusy=true;try{await rnAll();if(currentTab==='reminders')rnRenderFromCache()}catch(e){console.warn('Reminder background refresh:',e)}finally{rnRefreshBusy=false}}
-function rnDate(v){if(!v)return '';const d=new Date(Number(v)||v);return Number.isNaN(d.getTime())?String(v):d.toLocaleString()}
-function rnBytes(n){n=Number(n)||0;if(n<1024)return n+' B';if(n<1048576)return (n/1024).toFixed(1)+' KB';return (n/1048576).toFixed(1)+' MB'}
-function rnRevoke(){rnObjectUrls.forEach(u=>URL.revokeObjectURL(u));rnObjectUrls=[]}
-function rnUrl(blob){const u=URL.createObjectURL(blob);rnObjectUrls.push(u);return u}
-function rnBlobFromBase64(data,type){const raw=atob(data),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);return new Blob([bytes],{type:type||'application/octet-stream'})}
-async function rnFileBlob(file){if(rnBlobCache.has(file.id))return rnBlobCache.get(file.id);const r=await rnApi({action:'reminderfile',fileId:file.id});const blob=rnBlobFromBase64(r.data,r.type||file.type);rnBlobCache.set(file.id,blob);return blob}
-function rnToBase64(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>{const value=String(r.result||'');resolve(value.slice(value.indexOf(',')+1))};r.onerror=()=>reject(r.error||new Error('Could not read attachment'));r.readAsDataURL(file)})}
-async function rnSaveRemote(record,newFiles){
- let total=0;const uploads=[];
- for(const f of newFiles){total+=f.size;if(f.size>4*1024*1024)throw new Error('Each file must be 4 MB or smaller.');if(total>8*1024*1024)throw new Error('Total new attachments must be 8 MB or smaller.');uploads.push({name:f.name,type:f.type||'application/octet-stream',size:f.size,data:await rnToBase64(f)})}
- const r=await rnApi({action:'savereminder',id:record.id,title:record.title,note:record.note,remindAt:record.remindAt||0,createdAt:record.createdAt||Date.now(),notifiedAt:record.notifiedAt||0,files:uploads},120000);
- (uploads||[]).forEach(()=>{});return r.item;
-}
-function rnShowPage(){document.querySelectorAll('[id^="page-"]').forEach(x=>x.style.display='none');$('page-reminders').style.display='';document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab==='reminders'));currentTab='reminders';try{localStorage.setItem('bhavani_tab','reminders')}catch{}rnRender()}
-const oldShowTab=showTab;
-showTab=function(t){if(t==='reminders'){oldShowTab('quick');rnShowPage();return}oldShowTab(t)};
-function rnCloseDetail(bg){rnRevoke();bg.remove();rnRender()}
-async function rnOpenItem(id){try{const items=await rnCacheAll(),item=items.find(x=>x.id===id);if(!item)return;if(currentTab!=='reminders')rnShowPage();rnDetail(item)}catch(e){console.error(e);toast('Could not open saved reminder. Check internet connection.')}}
-async function rnStartEdit(id){try{const items=await rnCacheAll(),item=items.find(x=>x.id===id);if(!item)return;rnEditingId=item.id;$('rnTitle').value=item.title||'';$('rnNote').value=item.note||'';const dt=item.remindAt?new Date(Number(item.remindAt)):null;$('rnWhen').value=dt&&!Number.isNaN(dt.getTime())?new Date(dt.getTime()-dt.getTimezoneOffset()*60000).toISOString().slice(0,16):'';$('rnFiles').value='';$('rnFilesHint').textContent=(item.files||[]).length?(item.files.length+' existing attachment(s) in Google Drive will be kept. New files will be added.'): 'Files are stored in Google Drive; note details are stored in Google Sheets.';$('rnSave').textContent='Save changes';$('rnCompose').hidden=false;$('rnAdd').textContent='＋ Add new';$('rnCompose').scrollIntoView({behavior:'smooth',block:'start'});$('rnTitle').focus()}catch(e){toast('Could not load this item for editing.')}}
-function rnResetForm(){rnEditingId=null;$('rnTitle').value='';$('rnNote').value='';$('rnFiles').value='';$('rnWhen').value='';$('rnFilesHint').textContent='Files are stored in Google Drive; note details are stored in Google Sheets. Maximum 4 MB per file and 8 MB per save.';$('rnSave').textContent='Save';$('rnCompose').hidden=true;$('rnAdd').textContent='＋ Add new'}
-async function rnDetail(item){
- const bg=document.createElement('div');bg.className='modalbg show';bg.style.zIndex='1200';bg.innerHTML='<div class="modal" style="width:min(680px,100%)"><div class="head"><h3 style="margin:0"></h3><button class="light rn-close">Close</button></div><div class="rn-meta"></div><div class="rn-note" style="white-space:pre-wrap;margin-top:12px"></div><div class="rn-files"><span class="rn-meta">Loading attachments…</span></div><div class="rn-actions"><button class="green rn-edit">✏️ Edit this item</button></div></div>';
- bg.querySelector('h3').textContent=item.title||'Saved note';bg.querySelector('.rn-meta').textContent=(item.remindAt?'Reminder: '+rnDate(item.remindAt)+' · ':'')+'Saved: '+rnDate(item.createdAt);bg.querySelector('.rn-note').textContent=item.note||'';
- bg.querySelector('.rn-close').onclick=()=>rnCloseDetail(bg);bg.querySelector('.rn-edit').onclick=()=>{rnCloseDetail(bg);rnStartEdit(item.id)};bg.addEventListener('click',e=>{if(e.target===bg)rnCloseDetail(bg)});document.body.appendChild(bg);
- const files=bg.querySelector('.rn-files');files.innerHTML='';
- for(const f of (item.files||[])){try{const blob=await rnFileBlob(f),url=rnUrl(blob);if((f.type||'').startsWith('image/')){const im=document.createElement('img');im.src=url;im.alt=f.name;im.className='rn-detail-preview';im.onclick=()=>window.open(url,'_blank');files.appendChild(im)}else{const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.className='rn-file-link';a.textContent='📄 '+f.name+' ('+rnBytes(f.size)+')';files.appendChild(a);const dl=document.createElement('a');dl.href=url;dl.download=f.name;dl.textContent=' · Download';dl.className='rn-file-link';files.appendChild(dl)}}catch(e){const err=document.createElement('div');err.className='rn-meta';err.textContent='Could not load '+f.name+'. '+(e.message||'');files.appendChild(err)}}
- if(!(item.files||[]).length){const empty=document.createElement('div');empty.className='rn-meta';empty.textContent='No attachments.';files.appendChild(empty)}
-}
-async function rnRender(){
- if(!$('rnList')||currentTab!=='reminders')return;rnRevoke();const box=$('rnList');
- let items=[];try{items=await rnCacheAll()}catch(e){console.warn('Reminder local cache unavailable:',e)}
- rnRenderItems(items);
- if(navigator.onLine&&Date.now()-rnLastRefresh>60000)rnRefreshCache();
-}
-function rnRenderFromCache(){rnCacheAll().then(rnRenderItems).catch(e=>console.warn(e))}
-async function rnRenderItems(items){
- if(!$('rnList')||currentTab!=='reminders')return;rnRevoke();const box=$('rnList');
- const q=($('rnSearch').value||'').trim().toLowerCase();items=items.filter(x=>!q||[x.title,x.note,...(x.files||[]).map(f=>f.name)].join(' ').toLowerCase().includes(q));box.innerHTML='';if(!items.length){const empty=document.createElement('div');empty.className='rn-empty';empty.textContent='No saved notes or reminders yet. Tap “＋ Add new” to save one.';box.append(empty);return}
- for(const item of items){const card=document.createElement('button');card.type='button';card.className='rn-card';card.setAttribute('aria-label','Open '+(item.title||'saved item'));const fs=item.files||[],first=fs.find(f=>(f.type||'').startsWith('image/'))||fs[0];const preview=document.createElement('div');preview.className='rn-card-preview rn-card-icon';preview.textContent=first?(String(first.type||'').startsWith('image/')?'🖼️':'📄'):'📝';card.append(preview);
-  if(first&&String(first.type||'').startsWith('image/')){try{const blob=await rnFileBlob(first),im=document.createElement('img');im.className='rn-card-preview';im.src=rnUrl(blob);im.alt=first.name;preview.replaceWith(im)}catch(e){}}
-  const title=document.createElement('div');title.className='rn-card-title';title.textContent=item.title||'Untitled note';card.append(title);if(item.note){const n=document.createElement('div');n.className='rn-card-snippet';n.textContent=item.note;card.append(n)}const meta=document.createElement('div');meta.className='rn-meta';meta.textContent=(item.remindAt?'🔔 '+rnDate(item.remindAt):rnDate(item.createdAt));card.append(meta);if(fs.length>1){const count=document.createElement('div');count.className='rn-meta';count.textContent='+'+(fs.length-1)+' more attachment(s)';card.append(count)}card.onclick=()=>rnDetail(item);box.append(card)
+const oldScript=e=>/Unsupported/i.test(e.message);
+async function pushOne(id){
+ for(let round=0;round<10;round++){
+  const it=items.get(id);if(!it||!it.pending)return;
+  if(it.pending==='delete'){await api({action:'deletereminder',id});await drop(id);return}
+  const ver=it.ver,send=[];let bytes=0;
+  for(const f of it.files.filter(f=>f.local)){const blob=await getBlob(f.id);if(!blob)continue;if(send.length>=MAX_BATCH_FILES||bytes+blob.size>MAX_BATCH_BYTES)break;bytes+=blob.size;send.push({f,blob})}
+  const files=[];for(const s of send)files.push({cid:s.f.id,name:s.f.name,type:s.f.type||'application/octet-stream',size:s.blob.size,data:await toBase64(s.blob)});
+  const removing=(it.removeFileIds||[]).slice(),known=new Set(it.files.filter(f=>!f.local).map(f=>f.id));
+  const r=await api({action:'savereminder',id,title:it.title,note:it.note,remindAt:it.remindAt||0,createdAt:it.createdAt,notifiedAt:it.notifiedAt||0,files,removeFileIds:removing},120000);
+  const cur=items.get(id);if(!cur)return;
+  const server=r.item.files||[];
+  for(const s of send){
+   const m=server.find(x=>x.cid===s.f.id)||server.find(x=>!known.has(x.id)&&x.name===s.f.name&&Number(x.size)===s.blob.size);
+   if(!m)throw new Error('An attachment was not saved. It will be tried again.');
+   known.add(m.id);await putBlob(m.id,s.blob);await dropBlob(s.f.id);
+   const i=cur.files.findIndex(x=>x.id===s.f.id);
+   if(i>=0)cur.files[i]=m;else cur.removeFileIds=[...(cur.removeFileIds||[]),m.id];
+  }
+  cur.removeFileIds=(cur.removeFileIds||[]).filter(x=>!removing.includes(x));
+  delete cur.error;delete cur.legacy;
+  const done=cur.ver===ver&&cur.pending==='save'&&!cur.files.some(f=>f.local)&&!cur.removeFileIds.length;
+  if(done){await put({...r.item,notifiedAt:Math.max(r.item.notifiedAt||0,cur.notifiedAt||0),ver});return}
+  await put(cur);
  }
 }
-async function rnSave(){
- if(rnBusy)return;const title=$('rnTitle').value.trim(),note=$('rnNote').value.trim(),files=[...($('rnFiles').files||[])],when=$('rnWhen').value;
- if(!title&&!note&&!files.length&&!rnEditingId){toast('Add a title, note or attachment first.');return}
- const remindAt=when?new Date(when).getTime():0;if(remindAt&&(!Number.isFinite(remindAt)||remindAt<=Date.now())){toast('Choose a future reminder date and time.');return}
- rnBusy=true;$('rnSave').disabled=true;
- try{const oldItems=rnEditingId?await rnCacheAll():[],old=oldItems.find(x=>x.id===rnEditingId),now=Date.now();const record={id:rnEditingId||('rn_'+now.toString(36)+'_'+Math.random().toString(36).slice(2,7)),title:title||(files[0]&&files[0].name)||(old&&old.title)||'Saved note',note,remindAt,createdAt:(old&&old.createdAt)||now};const saved=await rnSaveRemote(record,files);const cached=await rnCacheAll();await rnCachePutAll([saved,...cached.filter(x=>x.id!==saved.id)]);rnResetForm();rnBlobCache.clear();await rnRender();toast(remindAt?'Saved. Alert will appear while this app is open and notifications are allowed.':'Saved to Google Sheets.');return saved}
- catch(e){console.error(e);toast('Could not save to Google Sheets. '+(e.message||'Check connection and file size.'))}
- finally{rnBusy=false;$('rnSave').disabled=false}
+async function pull(){
+ let r;
+ try{r=await api({action:'reminderssync',since:sig})}
+ catch(e){if(!oldScript(e))throw e;r=await api({action:'reminderslist'});r.changed=true;r.sig=''}
+ if(!r.changed)return false;
+ const ids=new Set();
+ for(const s of (r.items||[])){ids.add(s.id);const loc=items.get(s.id);if(loc&&loc.pending)continue;
+  const same=loc&&Number(loc.remindAt)===Number(s.remindAt);await put({...s,notifiedAt:same?Math.max(s.notifiedAt||0,loc.notifiedAt||0):s.notifiedAt,ver:(loc&&loc.ver)||1})}
+ for(const loc of [...items.values()]){if(ids.has(loc.id)||loc.pending)continue;
+  if(loc.legacy){delete loc.legacy;loc.pending='save';await put(loc);again=true}else await drop(loc.id)}
+ await setSig(r.sig);return true;
 }
-async function rnPermission(){if(!('Notification'in window)){toast('This browser does not support notifications.');return false}if(Notification.permission==='granted')return true;if(Notification.permission==='denied'){toast('Notifications are blocked in browser settings.');return false}return (await Notification.requestPermission())==='granted'}
-async function rnCheckDue(){
+async function sync(){
+ if(syncing){again=true;return}
+ if(!navigator.onLine){status();return}
+ syncing=true;netError='';status();let changed=false;
+ try{
+  for(const it of [...items.values()].filter(x=>x.pending)){
+   try{await pushOne(it.id);changed=true}
+   catch(e){if(e.network)throw e;const cur=items.get(it.id);if(cur){cur.error=oldScript(e)?'Update the Apps Script deployment to finish this change.':e.message;await put(cur);changed=true}}
+  }
+  if(await pull())changed=true;
+  lastSync=Date.now();
+ }catch(e){netError=oldScript(e)?'Your Apps Script is old. Paste the new Code.gs and deploy a new version.':e.message;console.warn('Reminder sync',e)}
+ syncing=false;status();if(changed)render();
+ if(again){again=false;setTimeout(sync,50)}
+}
+function status(){
+ const s=$('rnSync');if(!s)return;const wait=[...items.values()].filter(x=>x.pending).length;let cls='ok',t;
+ if(!navigator.onLine){cls='warn';t='Offline — saved on this phone'+(wait?' · '+wait+' waiting to upload':'')}
+ else if(netError){cls='bad';t='⚠ '+netError+(wait?' '+wait+' item(s) are safe on this phone.':'')}
+ else if(syncing){cls='warn';t=wait?'Uploading '+wait+' item(s)…':'Checking for changes…'}
+ else if(wait){cls='warn';t=''+wait+' item(s) saved on this phone, not yet in Google Sheets'}
+ else t='Up to date with Google Sheets'+(lastSync?' · '+new Date(lastSync).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}):'');
+ s.className='rn-sync '+cls;s.textContent=t;
+}
+
+/* ---------- list + detail ---------- */
+async function fileBlob(f){let b=await getBlob(f.id);if(b)return b;if(f.local)return null;const r=await api({action:'reminderfile',fileId:f.id});b=fromBase64(r.data,r.type||f.type);await putBlob(f.id,b);return b}
+function visible(){const q=(($('rnSearch')&&$('rnSearch').value)||'').trim().toLowerCase();
+ return [...items.values()].filter(x=>x.pending!=='delete').filter(x=>!q||[x.title,x.note,...(x.files||[]).map(f=>f.name)].join(' ').toLowerCase().includes(q)).sort((a,b)=>(b.updatedAt||b.createdAt)-(a.updatedAt||a.createdAt))}
+async function render(){
+ status();const box=$('rnList');if(!box||currentTab!=='reminders')return;
+ const no=++renderNo;urls.forEach(u=>URL.revokeObjectURL(u));urls=[];box.innerHTML='';
+ const list=visible(),thumbs=[];
+ if(!list.length){box.append(el('div','rn-empty',$('rnSearch').value?'Nothing matches your search.':'No notes yet. Tap “+ New note” to save a bill photo, a note or a reminder.'));return}
+ for(const it of list){
+  const card=el('button','rn-card');card.type='button';const fs=it.files||[],img=fs.find(isImg);
+  const pv=el('div','rn-card-preview rn-card-icon',img?'🖼️':fs.length?'📄':'📝');card.append(pv);
+  card.append(el('div','rn-card-title',it.title||'Untitled note'));
+  if(it.note)card.append(el('div','rn-card-snippet',it.note));
+  if(it.remindAt)card.append(el('div','rn-badge'+(it.remindAt<=Date.now()?' due':''),'🔔 '+fmtDate(it.remindAt)));
+  card.append(el('div','rn-meta',fmtDate(it.createdAt)+(fs.length?' · '+fs.length+' file(s)':'')));
+  if(it.pending)card.append(el('div','rn-badge wait',it.error?'⚠ '+it.error:'Waiting to upload'));
+  card.onclick=()=>detail(it.id);box.append(card);if(img)thumbs.push({pv,img});
+ }
+ for(const t of thumbs){ /* cards are already on screen; pictures fill in afterwards */
+  try{const b=await fileBlob(t.img);if(no!==renderNo)return;if(!b)continue;const im=el('img','rn-card-preview');im.alt=t.img.name;im.src=URL.createObjectURL(b);urls.push(im.src);t.pv.replaceWith(im)}catch(e){}}
+}
+async function detail(id){
+ const it=items.get(id);if(!it||it.pending==='delete')return;
+ const bg=el('div','modalbg show');bg.style.zIndex='1200';const m=el('div','modal');m.style.width='min(680px,100%)';bg.append(m);
+ const local=[];const close=()=>{local.forEach(u=>URL.revokeObjectURL(u));bg.remove()};
+ const head=el('div','head'),h=el('h3','',it.title||'Saved note');h.style.margin='0';const x=el('button','light','Close');x.onclick=close;head.append(h,x);m.append(head);
+ m.append(el('div','rn-meta',(it.remindAt?'Reminder: '+fmtDate(it.remindAt)+' · ':'')+'Saved: '+fmtDate(it.createdAt)));
+ const note=el('div','rn-note',it.note||'');m.append(note);
+ const box=el('div','rn-files');m.append(box);
+ const act=el('div','rn-actions'),ed=el('button','green','Edit'),del=el('button','red','Delete');ed.onclick=()=>{close();startEdit(id)};del.onclick=()=>remove(id,close);act.append(ed,del);m.append(act);
+ bg.addEventListener('click',e=>{if(e.target===bg)close()});document.body.appendChild(bg);
+ if(!(it.files||[]).length)return;
+ for(const f of it.files){
+  const slot=el('div','rn-slot',"Loading "+f.name+'…');box.append(slot);
+  try{const b=await fileBlob(f);if(!b)throw new Error('Not on this device');const url=URL.createObjectURL(b);local.push(url);slot.textContent='';
+   if(isImg(f)){const im=el('img','rn-detail-preview');im.src=url;im.alt=f.name;slot.append(im)}
+   const a=el('a','rn-file-link',(isImg(f)?'⬇ Download ':'📄 ')+f.name+' ('+fmtBytes(f.size)+')');a.href=url;a.download=f.name;slot.append(a)}
+  catch(e){slot.textContent='Could not load '+f.name+'. '+(e.message||'')}
+ }
+}
+async function remove(id,close){
+ const it=items.get(id);if(!it||!confirm('Delete “'+(it.title||'this note')+'” and its attachments?'))return;
+ close();
+ if(it.isNew&&!syncing&&it.pending==='save'&&!it.error){await drop(id)}else{it.pending='delete';it.ver=(it.ver||1)+1;delete it.error;await put(it)}
+ if(editingId===id)resetForm();render();toast('Deleted');sync();
+}
+
+/* ---------- add / edit form ---------- */
+function drawDraft(){
+ const box=$('rnDraftFiles');box.innerHTML='';
+ const it=editingId&&items.get(editingId);
+ const chip=(label,onX)=>{const c=el('span','rn-file',label),b=el('button','rn-x','✕');b.type='button';b.setAttribute('aria-label','Remove '+label);b.onclick=onX;c.append(b);box.append(c)};
+ ((it&&it.files)||[]).filter(f=>!removedIds.includes(f.id)).forEach(f=>chip((isImg(f)?'🖼️ ':'📄 ')+f.name,()=>{removedIds.push(f.id);drawDraft()}));
+ draftFiles.forEach((f,i)=>chip('➕ '+f.name+' · '+fmtBytes(f.size),()=>{draftFiles.splice(i,1);drawDraft()}));
+}
+function resetForm(){editingId=null;draftFiles=[];removedIds=[];['rnTitle','rnNote','rnFiles','rnWhen'].forEach(i=>$(i).value='');$('rnFilesHint').textContent=HINT;$('rnSave').textContent='Save';$('rnCompose').hidden=true;drawDraft()}
+function openForm(){$('rnCompose').hidden=false;$('rnCompose').scrollIntoView({behavior:'smooth',block:'start'});$('rnTitle').focus()}
+function startEdit(id){
+ const it=items.get(id);if(!it)return;resetForm();editingId=id;$('rnTitle').value=it.title||'';$('rnNote').value=it.note||'';
+ if(it.remindAt){const d=new Date(it.remindAt);$('rnWhen').value=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)}
+ $('rnSave').textContent='Save changes';drawDraft();openForm();
+}
+async function addFiles(){
+ const picked=[...$('rnFiles').files];$('rnFiles').value='';if(!picked.length)return;
+ saving=true;$('rnSave').disabled=true;$('rnFilesHint').textContent='Preparing files…';let skipped=[];
+ for(const f of picked){const s=await shrink(f);if(s.size>MAX_FILE)skipped.push(f.name);else draftFiles.push(s)}
+ saving=false;$('rnSave').disabled=false;
+ $('rnFilesHint').textContent=skipped.length?'Too large (over 4 MB), not added: '+skipped.join(', '):HINT;drawDraft();
+}
+async function save(){
+ if(saving)return;
+ const title=$('rnTitle').value.trim(),note=$('rnNote').value.trim(),when=$('rnWhen').value;
+ const old=editingId?items.get(editingId):null;
+ if(!title&&!note&&!draftFiles.length&&!old){toast('Add a title, note or photo first.');return}
+ let remindAt=when?new Date(when).getTime():0;
+ const unchanged=old&&old.remindAt&&Math.abs(old.remindAt-remindAt)<60000;
+ if(unchanged)remindAt=old.remindAt;else if(remindAt&&remindAt<=Date.now()){toast('Choose a future reminder date and time.');return}
+ saving=true;$('rnSave').disabled=true;
+ try{
+  const added=[];for(const f of draftFiles){const id=newId('local');await putBlob(id,f);added.push({id,name:f.name,type:f.type||'application/octet-stream',size:f.size,local:true})}
+  const now=Date.now(),kept=((old&&old.files)||[]).filter(f=>!removedIds.includes(f.id));
+  const gone=removedIds.filter(x=>!String(x).startsWith('local_'));for(const x of removedIds)await dropBlob(x);
+  const rec={id:old?old.id:newId('rn'),title:title||(added[0]&&added[0].name)||(old&&old.title)||'Saved note',note,remindAt,
+   files:[...kept,...added],removeFileIds:[...((old&&old.removeFileIds)||[]),...gone],notifiedAt:unchanged?old.notifiedAt:0,
+   createdAt:(old&&old.createdAt)||now,updatedAt:now,ver:((old&&old.ver)||0)+1,pending:'save',isNew:!old||!!old.isNew};
+  await put(rec);resetForm();render();toast(remindAt?'Saved. The alert shows while this app is open.':'Saved');sync();
+ }catch(e){console.error(e);toast('Could not save on this phone. '+(e&&e.message||'Storage may be full.'))}
+ finally{saving=false;$('rnSave').disabled=false}
+}
+
+/* ---------- alerts ---------- */
+async function permission(){if(!('Notification'in window)){toast('This browser does not support notifications.');return false}if(Notification.permission==='denied'){toast('Notifications are blocked in browser settings.');return false}return Notification.permission==='granted'||(await Notification.requestPermission())==='granted'}
+async function checkDue(){
  if(!('Notification'in window)||Notification.permission!=='granted')return;
- try{const items=await rnCacheAll(),now=Date.now();for(const item of items){const at=Number(item.remindAt||0);if(at>0&&at<=now&&Number(item.notifiedAt||0)<at){const opts={body:item.note||'You have a saved reminder.',tag:'bhavani-'+item.id,data:{reminderId:item.id}};if(rnSwReg&&rnSwReg.showNotification)await rnSwReg.showNotification(item.title||'Bhavani Khata reminder',opts);else{const n=new Notification(item.title||'Bhavani Khata reminder',opts);n.onclick=()=>{n.close();try{window.focus()}catch(e){}rnOpenItem(item.id)}}item.notifiedAt=now;await rnPut(item);if(navigator.onLine)rnApi({action:'markremindernotified',id:item.id,notifiedAt:now}).catch(e=>console.warn('Could not sync reminder alert status',e))}}}catch(e){console.warn('Reminder check failed',e)}
+ const now=Date.now();
+ for(const it of [...items.values()]){const at=Number(it.remindAt||0);if(it.pending==='delete'||!at||at>now||Number(it.notifiedAt||0)>=at)continue;
+  try{const opts={body:it.note||'You have a saved reminder.',tag:'bhavani-'+it.id,data:{reminderId:it.id}},name=it.title||'Bhavani Khata reminder';
+   if(swReg&&swReg.showNotification)await swReg.showNotification(name,opts);else{const n=new Notification(name,opts);n.onclick=()=>{n.close();window.focus();openItem(it.id)}}
+   it.notifiedAt=now;await put(it);if(navigator.onLine&&!it.pending)api({action:'markremindernotified',id:it.id,notifiedAt:now}).catch(e=>console.warn(e))}
+  catch(e){console.warn('Reminder alert failed',e)}}
 }
-$('rnAdd').onclick=()=>{if(!$('rnCompose').hidden){rnResetForm();return}rnResetForm();$('rnCompose').hidden=false;$('rnCompose').scrollIntoView({behavior:'smooth',block:'start'});$('rnTitle').focus()};
-$('rnSave').onclick=rnSave;$('rnClear').onclick=rnResetForm;$('rnSearch').oninput=rnRenderFromCache;
-$('rnNotify').onclick=async()=>{if(await rnPermission()){toast('Notifications enabled for this browser.');rnCheckDue()}};
-$('rnFiles').onchange=()=>{const fs=[...$('rnFiles').files];$('rnFilesHint').textContent=fs.length?fs.length+' file(s) selected · '+rnBytes(fs.reduce((n,f)=>n+f.size,0))+' total. Stored privately in Google Drive.':'Files are stored in Google Drive; note details are stored in Google Sheets.'};
 
-/* One-time migration: copy notes saved by the previous local-only version to Sheets/Drive. */
-function rnOpenLegacyDB(){return openRNDB().catch(()=>null)}
-function rnLegacyAll(){return new Promise((resolve,reject)=>{if(!rnLegacyDB||!rnLegacyDB.objectStoreNames.contains(RN_STORE))return resolve([]);const q=rnLegacyDB.transaction(RN_STORE,'readonly').objectStore(RN_STORE).getAll();q.onsuccess=()=>resolve(q.result||[]);q.onerror=()=>reject(q.error)})}
-async function rnMigrateLegacy(){try{const local=await rnLegacyAll();if(!local.length)return;const cloud=await rnAll(),ids=new Set(cloud.map(x=>x.id));let count=0;for(const old of local){if(ids.has(old.id))continue;const files=[];for(const f of (old.files||[])){if(!f.blob)continue;files.push(new File([f.blob],f.name||'attachment',{type:f.type||'application/octet-stream'}))}await rnSaveRemote({id:old.id,title:old.title||'',note:old.note||'',remindAt:old.remindAt?new Date(old.remindAt).getTime():0,createdAt:old.createdAt||Date.now(),notifiedAt:old.notifiedAt||0},files);count++}if(count)toast(count+' previous note(s) copied to Google Sheets.')}catch(e){console.warn('Previous local notes migration will retry later',e)}}
+/* ---------- page switching: this page is shown ONLY on its own tab ---------- */
+function showPage(){
+ document.querySelectorAll('[id^="page-"]').forEach(x=>x.style.display='none');$('page-reminders').style.display='';
+ document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab==='reminders'));
+ currentTab='reminders';try{localStorage.setItem('bhavani_tab','reminders')}catch(e){}
+ render();if(Date.now()-lastSync>30000)sync();
+}
+const prevShowTab=showTab;
+showTab=function(t){if(t==='reminders'){prevShowTab('quick');showPage();return}$('page-reminders').style.display='none';prevShowTab(t)};
+function openItem(id){if(currentTab!=='reminders')showTab('reminders');detail(id)}
 
-async function rnInit(){try{await rnOpenLegacyDB();if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol)){try{rnSwReg=await navigator.serviceWorker.register(new URL('sw.js',location.href).href);navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='OPEN_REMINDER'&&e.data.id)rnOpenItem(e.data.id)})}catch(e){console.warn('Notification worker unavailable; foreground notifications will use browser fallback.',e)}}if(localStorage.getItem('bhavani_tab')==='reminders')showTab('reminders');await rnMigrateLegacy();if(currentTab==='reminders'){await rnRender();rnRefreshCache()}await rnCheckDue();const hash=location.hash.match(/reminder=([^&]+)/);if(hash)setTimeout(()=>rnOpenItem(decodeURIComponent(hash[1])),0);setInterval(()=>{rnCheckDue();if(navigator.onLine&&Date.now()-rnLastRefresh>60000)rnRefreshCache()},15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){rnCheckDue();if(currentTab==='reminders')rnRefreshCache()}});window.addEventListener('focus',()=>{rnCheckDue();if(currentTab==='reminders')rnRefreshCache()})}catch(e){console.error(e);if($('rnList')&&currentTab==='reminders')$('rnList').textContent='Reminders & Notes could not start. Check the Google Sheets connection.'}}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',rnInit);else rnInit();
-
-/* Bill image sharing is handled by shareBillImage(); no image is saved to Drive. */
+async function init(){
+ $('rnAdd').onclick=()=>{resetForm();openForm()};
+ $('rnSave').onclick=save;$('rnClear').onclick=resetForm;$('rnSearch').oninput=render;$('rnFiles').onchange=addFiles;
+ $('rnRefresh').onclick=()=>{sig='';sync()};
+ $('rnNotify').onclick=async()=>{if(await permission()){toast('Notifications enabled.');checkDue()}};
+ try{await loadLocal()}catch(e){console.warn('Local storage unavailable',e);idb=null}
+ if(localStorage.getItem('bhavani_tab')==='reminders')showTab('reminders');
+ if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol)){
+  navigator.serviceWorker.register(new URL('sw.js',location.href).href).then(r=>{swReg=r}).catch(e=>console.warn(e));
+  navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='OPEN_REMINDER'&&e.data.id)openItem(e.data.id)})}
+ sync();checkDue();
+ const hash=location.hash.match(/reminder=([^&]+)/);if(hash)openItem(decodeURIComponent(hash[1]));
+ setInterval(()=>{checkDue();if([...items.values()].some(x=>x.pending&&!x.error))sync();else if(currentTab==='reminders'&&Date.now()-lastSync>120000)sync()},30000);
+ window.addEventListener('online',sync);window.addEventListener('offline',status);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkDue();if(Date.now()-lastSync>30000)sync()}});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
+</script>
+<script>
+/* ===== v25: pasted tables / price lists are read row by row (no AI, numbers stay exactly as typed) ===== */
+(function(){
+'use strict';
+const UNIT={kg:'kg',kgs:'kg',kilo:'kg','કિલો':'kg','किलो':'kg',g:'g',gm:'g',gms:'g',gram:'g',grams:'g','ગ્રામ':'g','ग्राम':'g',l:'l',lt:'l',ltr:'l',litre:'l',liter:'l','લિટર':'l','लीटर':'l',ml:'ml',pc:'pc',pcs:'pc',piece:'pc',pieces:'pc','નંગ':'pc',pkt:'pkt',pack:'pkt',packs:'pkt',packet:'pkt',packets:'pkt','પેકેટ':'pkt'};
+const U=Object.keys(UNIT).sort((a,b)=>b.length-a.length).join('|');
+/* [row no.]  name  quantity unit  price */
+const ROW=new RegExp('^(?:\\d{1,3}[.)]?\\s+)?(.*?\\p{L}.*?)\\s+(\\d+(?:\\.\\d+)?)\\s*('+U+')\\s+(?:₹|rs\\.?)?\\s*(\\d[\\d,]*(?:\\.\\d+)?)\\s*(?:rs\\.?|₹|/-)?[.\\s]*$','iu');
+const HEADER=/(product|item|name).*(unit|qty|quantity|price|rate)/i;
+function parseTable(text){
+ const rows=[],other=[];
+ asciiDigits(text).split(/\r?\n/).map(l=>l.replace(/\|/g,' ').trim()).filter(l=>l&&!/^[-:\s]+$/.test(l)&&!HEADER.test(l)).forEach(l=>{
+  const m=l.match(ROW);
+  if(m)rows.push({name:m[1].trim(),qty:Number(m[2]),unit:UNIT[m[3].toLowerCase()],price:Number(m[4].replace(/,/g,''))});else other.push(l)});
+ return rows.length>=2&&rows.length>=other.length*2?{rows,other}:null;
+}
+function tableDraft(t){
+ const lines=t.rows.map(r=>{
+  const p=findExistingProduct(r.name);
+  const l=makeLine({name:r.name,qty:r.qty,unit:r.unit,price:r.price,kind:'total',p,cands:p?[]:bestProducts(r.name,.45),flags:[]});
+  if(!p){l.needsProduct=false;l.newProduct=true;l.suggestions=null}
+  return l});
+ const extra=t.other.length?extractLocal(t.other.join(' ')):null,rc=resolveCustomer(extra&&extra.customer||'');
+ const missed=t.other.filter(x=>/\d/.test(x));
+ return{type:'credit',customer:rc.customer,ambiguous:rc.ambiguous,candidates:rc.candidates,lines,date:extra&&extra.date||null,cash:!!extra&&extra.mode==='cash',spoken:!!rc.customer,raw:'',
+  warn:lines.length+' rows read from your list.'+(missed.length?' Could not read: '+missed.join(' | '):''),needsPrice:lines.some(l=>!(l.amount>0))};
+}
+const btn=document.getElementById('understand'),normal=btn.onclick;
+btn.onclick=function(){
+ const t=parseTable(document.getElementById('command').value);
+ if(t)return showDraft(tableDraft(t));
+ return normal.apply(this,arguments)};
+/* Many new products at once: ask one question instead of one pop-up per product. */
+const one=suggestNewProducts;
+suggestNewProducts=function(list){
+ const seen=new Set(),fresh=(list||[]).filter(l=>{const k=normalizeProductText(l.description);if(seen.has(k)||findExistingProduct(l.description))return false;seen.add(k);return true});
+ if(fresh.length<4)return one.apply(this,arguments);
+ if(!confirm('Add '+fresh.length+' new products to your product list with these prices?'))return;
+ const added=fresh.map(l=>{const lu=String(l.unit||'kg').toLowerCase(),pu=lu==='g'?'kg':lu==='ml'?'l':lu,base=toBase(l.quantity||1,lu,pu)||1;
+  return{id:id(),name:l.description,nameEn:'',nameHi:'',unit:pu,salePrice:Math.round(Number(l.amount)/base*100)/100,aliases:'',category:'Other',updatedAt:Date.now()}});
+ db.products.push(...added);saveDB();toast(added.length+' products added');
+ if(window.bkEnrichMany)window.bkEnrichMany(added).catch(e=>console.warn(e));
+};
+})();
+</script>
+<script>
+/* ===== v27: scan company-packed products into the CURRENT BILL only.
+   Nothing here touches your product list, the Sheet, or the AI. Pack details (name, MRP, last expiry) are remembered on this device only. ===== */
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const PK='bk_packs_v1';
+const packs=()=>{try{return JSON.parse(localStorage.getItem(PK)||'{}')||{}}catch(e){return{}}};
+const rememberPack=(code,v)=>{try{const m=packs();m[code]=v;localStorage.setItem(PK,JSON.stringify(m))}catch(e){}};
+const isExpired=x=>/^\d{4}-\d{2}-\d{2}$/.test(String(x||''))&&x<today();
+const showDate=x=>/^\d{4}-\d{2}-\d{2}$/.test(x||'')?x.split('-').reverse().join('-'):'';
 
+/* GS1 pack codes (QR / DataMatrix / GS1-128) can carry GTIN + expiry. Plain EAN has only the number. */
+function parseCode(raw){
+ let t=String(raw||'').trim(),gtin='',exp='';
+ const ai=(k,len)=>{const m=t.match(new RegExp('\\('+k+'\\)(\\d{'+len+'})'));return m?m[1]:''};
+ let g=ai('01',14),e=ai('17',6)||ai('15',6);
+ if(!g){const m=t.replace(/[^0-9\x1d]/g,'').match(/^01(\d{14})(?:\d{2}.*?)?/);if(m&&t.length>16){g=m[1];const rest=t.replace(/[^0-9\x1d]/g,'').slice(16);const d=rest.match(/(?:^|\x1d)(?:17|15)(\d{6})/)||rest.match(/^(?:17|15)(\d{6})/);if(d)e=d[1]}}
+ if(g){gtin=g.replace(/^0+(?=\d{8,})/,'')}else gtin=t.replace(/[^0-9A-Za-z\-._]/g,'');
+ if(/^\d{6}$/.test(e)){let y=2000+Number(e.slice(0,2)),mo=Number(e.slice(2,4)),d=Number(e.slice(4,6));if(mo>=1&&mo<=12){if(!d)d=new Date(y,mo,0).getDate();exp=y+'-'+String(mo).padStart(2,'0')+'-'+String(d).padStart(2,'0')}}
+ return{code:gtin,expiry:exp};
+}
+async function lookupName(code){
+ if(!/^\d{8,14}$/.test(code)||!navigator.onLine)return'';
+ const ac=new AbortController(),t=setTimeout(()=>ac.abort(),3500);
+ try{const r=await fetch('https://world.openfoodfacts.org/api/v2/product/'+code+'.json?fields=product_name,brands,quantity',{signal:ac.signal});
+  const j=await r.json();if(!j||j.status!==1||!j.product)return'';
+  const p=j.product,n=String(p.product_name||'').trim(),b=String(p.brands||'').split(',')[0].trim();
+  if(!n)return'';return(b&&!n.toLowerCase().includes(b.toLowerCase())?b+' ':'')+n+(p.quantity?' '+String(p.quantity).trim():'');
+ }catch(e){return''}finally{clearTimeout(t)}
+}
+
+/* ---------- bill list ---------- */
+let scanBill=false,bypass=false;
+function ensureDraft(){
+ if(draft&&draft.type==='payment'&&$('preview').classList.contains('show')){toast('Finish or cancel the payment entry first, then scan products.');return false}
+ if(!draft||!$('preview').classList.contains('show')){bypass=true;try{showDraft({type:'credit',customer:null,ambiguous:false,candidates:null,lines:[],date:null,cash:false,spoken:false,warn:'',raw:'',needsPrice:false})}finally{bypass=false}}
+ return true;
+}
+function addPackLine(code,name,mrp,expiry){
+ scanBill=true;
+ const same=draft.lines.find(l=>l.pk&&l.pk.code===code);
+ if(same){same.quantity=Number(same.quantity||1)+1;same.amount=Math.ceil(same.pk.mrp*same.quantity-1e-9)}
+ else draft.lines.push({description:name,productId:'',productName:'',smart:false,needsProduct:false,newProduct:false,flags:[],quantity:1,unit:'pc',amount:mrp,rate:mrp,priceSource:'manual',pk:{code,mrp,expiry:expiry||''}});
+ draft.needsPrice=draft.lines.some(l=>!(Number(l.amount)>0));
+ drawLines();
+}
+async function handleCode(raw){
+ const pc=parseCode(raw);if(!pc.code)return;
+ const k=packs()[pc.code];
+ if(k&&k.name&&Number(k.mrp)>0){
+  if(!ensureDraft())return;
+  const exp=pc.expiry||k.expiry||'';
+  addPackLine(pc.code,k.name,Number(k.mrp),exp);
+  if(pc.expiry&&pc.expiry!==k.expiry)rememberPack(pc.code,{...k,expiry:pc.expiry});
+  toast('Added: '+k.name);return;
+ }
+ await packForm(pc,k);
+}
+
+/* ---------- first scan of a pack: confirm name, MRP, expiry once; remembered afterwards ---------- */
+function packForm(pc,old){return new Promise(res=>{
+ const bg=el('div','modalbg show');bg.style.zIndex='1300';const m=el('div','modal');bg.append(m);
+ m.innerHTML='<h3 style="margin:0 0 4px">New packed product</h3><div class="hint">Barcode <b class="bcv"></b>. Fill once; next scan adds it to the bill automatically. This is not added to your product list.</div>'
+  +'<label class="fld" for="nbName">Product name</label><input id="nbName" autocomplete="off" placeholder="Product name">'
+  +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label class="fld" for="nbPrice">MRP (₹ per pack)</label><input id="nbPrice" type="number" min="0" step=".01" inputmode="decimal"></div>'
+  +'<div><label class="fld" for="nbExp">Expiry date</label><input id="nbExp" type="date"></div></div>'
+  +'<div class="actions" style="justify-content:flex-end;margin-top:14px"><button class="light" id="nbCancel" type="button">Cancel</button><button class="green" id="nbSave" type="button">Add to bill</button></div>';
+ m.querySelector('.bcv').textContent=pc.code;document.body.appendChild(bg);
+ const name=m.querySelector('#nbName'),price=m.querySelector('#nbPrice'),exp=m.querySelector('#nbExp');
+ if(old){name.value=old.name||'';if(old.mrp)price.value=old.mrp}
+ exp.value=pc.expiry||(old&&old.expiry)||'';
+ if(!name.value){name.placeholder='Looking up name…';lookupName(pc.code).then(n=>{name.placeholder='Product name';if(n&&!name.value)name.value=n})}
+ const done=()=>{bg.remove();res()};
+ m.querySelector('#nbCancel').onclick=done;
+ m.querySelector('#nbSave').onclick=()=>{
+  const n=name.value.trim(),mrp=Number(price.value);
+  if(!n)return toast('Enter the product name');if(!(mrp>0))return toast('Enter the MRP');
+  rememberPack(pc.code,{name:n,mrp,expiry:exp.value||''});
+  if(ensureDraft()){addPackLine(pc.code,n,mrp,exp.value||'');toast('Added: '+n)}
+  done();
+ };
+ setTimeout(()=>(name.value?price:name).focus(),50);
+})}
+
+/* Quick Entry typed/spoken after scanning ADDS to the same bill instead of replacing it. */
+const prevShow=showDraft;
+showDraft=function(d){
+ const live=$('preview').classList.contains('show');
+ if(!bypass){
+  if(scanBill&&live&&draft&&d&&draft.type==='credit'&&!draft.cash&&d.type==='credit'&&!d.cash&&draft.lines.length){
+   d.lines=draft.lines.concat(d.lines);
+   if(!(d.customer&&(d.customer.id||d.spoken))&&draft.customer)d.customer=draft.customer;
+   d.needsPrice=d.lines.some(l=>!(Number(l.amount)>0));
+  }else scanBill=false;
+ }
+ return prevShow.apply(this,arguments);
+};
+
+/* ---------- camera scanner (built-in detector; small fallback library only if the browser has none) ---------- */
+function beep(){try{const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.frequency.value=880;g.gain.value=.08;o.connect(g);g.connect(a.destination);o.start();setTimeout(()=>{o.stop();a.close()},90)}catch(e){}}
+function loadZXing(){return new Promise((ok,no)=>{if(window.ZXing)return ok();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';s.onload=ok;s.onerror=()=>no(new Error('scanner library'));document.head.appendChild(s)})}
+async function openScanner(onCode,single){
+ const bg=el('div','modalbg show');bg.style.zIndex='1250';const m=el('div','modal');bg.append(m);
+ m.innerHTML='<div class="head"><h3 style="margin:0">Scan barcode</h3><button class="light" id="scClose" type="button">Done</button></div><video id="scVideo" playsinline muted style="width:100%;border-radius:10px;background:#000;margin-top:8px;max-height:55vh"></video><div class="hint" id="scMsg">Point the camera at a barcode. Keep scanning to add more products.</div>';
+ document.body.appendChild(bg);
+ const v=m.querySelector('#scVideo'),msg=m.querySelector('#scMsg');
+ let stop=false,paused=false,last='',lastAt=0,stream=null,reader=null;
+ const close=()=>{stop=true;try{stream&&stream.getTracks().forEach(t=>t.stop())}catch(e){}try{reader&&reader.reset()}catch(e){}bg.remove()};
+ m.querySelector('#scClose').onclick=close;
+ const got=async code=>{
+  const now=Date.now();if(paused||stop)return;
+  if(code===last&&now-lastAt<2500){lastAt=now;return}
+  last=code;lastAt=now;beep();
+  if(single){close();onCode(code);return}
+  paused=true;try{await onCode(code)}catch(e){console.warn(e)}finally{paused=false;lastAt=Date.now()}
+ };
+ try{
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('nocam');
+  if('BarcodeDetector' in window){
+   let fm=['ean_13','ean_8','upc_a','upc_e','code_128','code_39','itf','codabar','qr_code','data_matrix'];
+   try{const sup=await BarcodeDetector.getSupportedFormats();fm=fm.filter(f=>sup.includes(f))}catch(e){}
+   const det=new BarcodeDetector(fm.length?{formats:fm}:undefined);
+   stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280}},audio:false});
+   v.srcObject=stream;await v.play();
+   const loop=async()=>{if(stop)return;try{if(!paused&&v.readyState>=2){const r=await det.detect(v);if(r.length&&r[0].rawValue)got(r[0].rawValue)}}catch(e){}setTimeout(loop,120)};loop();
+  }else{
+   msg.textContent='Starting scanner…';await loadZXing();
+   reader=new ZXing.BrowserMultiFormatReader();
+   await reader.decodeFromConstraints({video:{facingMode:'environment'}},v,(r)=>{if(r)got(r.getText())});
+   msg.textContent='Point the camera at a barcode. Keep scanning to add more products.';
+  }
+ }catch(e){
+  console.warn('Scanner',e);
+  msg.textContent=(e&&e.name==='NotAllowedError')?'Camera permission is blocked. Allow the camera for this site in browser settings, or type the barcode below the button.':'Camera scanning is not available here. Type the barcode in the box, or use a barcode scanner device.';
+ }
+}
+
+/* ---------- Quick Entry controls ---------- */
+const input=$('scanCode');
+function typed(){const v=input.value;input.value='';if(String(v).trim())handleCode(v)}
+$('scanCam').onclick=()=>openScanner(handleCode,false);
+$('scanAdd').onclick=typed;
+input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();typed()}});
+
+/* ---------- MRP + expiry shown under the name while billing (screen only; never saved) ---------- */
+function mark(item,line){
+ item.querySelectorAll('.pk-row').forEach(x=>x.remove());
+ if(!line||!line.pk)return;
+ const r=el('div','pk-row'),mrp=el('span','',"MRP ₹"+line.pk.mrp+" · Exp "),d=document.createElement('input');d.type='date';d.value=line.pk.expiry||'';d.setAttribute('aria-label','Expiry date');
+ const tag=el('small','exp-tag','expired');tag.hidden=!isExpired(line.pk.expiry);
+ d.onchange=()=>{line.pk.expiry=d.value;tag.hidden=!isExpired(d.value);try{const m=packs();if(m[line.pk.code]){m[line.pk.code].expiry=d.value;localStorage.setItem(PK,JSON.stringify(m))}}catch(e){}};
+ r.append(mrp,d,tag);item.insertBefore(r,item.children[1]||null);
+}
+const prevDraw=drawLines;
+drawLines=function(){
+ prevDraw.apply(this,arguments);
+ document.querySelectorAll('#lines .item').forEach((item,i)=>mark(item,draft&&draft.lines[i]));
+};
+})();
 </script>
 </body></html>
