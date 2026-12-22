@@ -18,7 +18,7 @@
  */
 
 const BHAVANI = {
-  SPREADSHEET_ID: '19o9leg2Ijrv-wX6isFnmWvmoyj9_kCSMWvOBrSwpbUc',
+  SPREADSHEET_ID: '1vtC1MxQ2M00JgDBmV6bGRwOyVNU4VTMyDmjbrGfrXKU',
   TIME_ZONE: 'Asia/Kolkata',
   LOCK_WAIT_MS: 20000,
   MAX_BATCH: 100,
@@ -378,7 +378,11 @@ function reminderFolder_() {
   const props = PropertiesService.getScriptProperties();
   const savedId = props.getProperty('BHAVANI_REMINDERS_FOLDER_ID');
   if (savedId) {
-    try { return DriveApp.getFolderById(savedId); } catch (e) { /* recreate below if folder was removed */ }
+    try {
+      const item = DriveApp.getFileById(savedId);
+      if (item.getMimeType() === MimeType.FOLDER && !item.isTrashed()) return DriveApp.getFolderById(savedId);
+    } catch (e) { /* missing: find or create a folder below */ }
+    props.deleteProperty('BHAVANI_REMINDERS_FOLDER_ID');
   }
   const matches = DriveApp.getFoldersByName(REMINDER_FOLDER_NAME_);
   const folder = matches.hasNext() ? matches.next() : DriveApp.createFolder(REMINDER_FOLDER_NAME_);
@@ -894,76 +898,16 @@ function aiUnderstand_(b) {
   const products = (b.products || []).slice(0, 1500);
 
   const system = [
-    '# ROLE',
-    'You are the billing clerk of Bhavani Provision Store, a grocery (kirana) shop in Jamnagar, Gujarat, inside its khata (udhar ledger) and billing app. The shopkeeper speaks or types naturally in Gujarati, Hindi, English or any mix, often Gujarati/Hindi written in English letters, with spelling mistakes, broken grammar, run-together words and speech-recognition errors. Turn it into one exact structured entry. A wrong amount costs real money: understand the meaning, never guess.',
-    '',
-    '# METHOD (work through this silently, then answer)',
-    '1. Read the WHOLE message first. Repair obvious speech/spelling errors by sound and grocery context (akhatama = khatama, "chay patti" = chai patti, "khan" next to a weight = khand).',
-    '2. Find the person, then the transaction type, then the date.',
-    '3. Split the rest into one group per product: product + its quantity + its price.',
-    '4. Check: every number in the message is used exactly once, and no product is skipped, merged, duplicated or invented.',
-    '',
-    '# CUSTOMER',
-    '- A person, never a product. Usual clues: bhai, ben, bhabhi, kaka, masi, or a name before na/ni/nu/ne, "account", "khatama", "ko", "ke naam".',
-    '- Strip grammar endings: "Ajaybhina", "ajay bhai na", "અજયભાઈના" all mean Ajaybhai. Match by sound across scripts (ajay = aajay = અજય = अजय).',
-    '- If it clearly means an existing customer, return that name EXACTLY as listed. If two existing customers fit equally well, return the name as spoken and set uncertain. Otherwise return the cleaned spoken name. Nobody named: null.',
-    '',
-    '# MODE',
-    '- "payment": money received FROM the customer against old dues (jama, aapya, didha, bharya, paid, received, diye, जमा). No products; put the money in paymentAmount.',
-    '- "cash": sale paid now (cash, rokda, રોકડા, nagad, "cash bill"), or no customer and no khata/udhar word.',
-    '- "credit": goods taken on account (khata, udhar, baki, account, lakho/likho on a named person).',
-    '- "aapyu/aapo" with goods means goods GIVEN (a sale); with only rupees it means payment.',
-    '- If the message has BOTH goods and a payment, return mode "credit" with the items, put the money in paymentAmount, set uncertain true and say in note: enter the payment separately.',
-    '',
-    '# QUANTITY (unit: kg|g|l|ml|pc|pkt)',
-    '- aadho/અડધો = 0.5; pa/paav = 0.25; pono/પોણો = 0.75; sava/સવા = 1.25; dodh/dedh = 1.5; adhi/dhai/અઢી = 2.5.',
-    '- With a whole number: "sava be" = 2.25, "sada tran" / "sade teen" = 3.5, "pona be" = 1.75.',
-    '- Hundreds without the word kilo are grams or ml: so = 100, savaso = 125, dodhso = 150, baso = 200, adhiso = 250, pansho = 500.',
-    '- kilo = kg; gm/gram = g; litre/ltr = l; nang/piece = pc; packet/padiku/pouch = pkt; 1 dozen = 12 pc.',
-    '- A pack size that is part of the product ("Parle 100g 2 packet") stays in name; quantity is the count (2 pkt).',
-    '- No quantity said: quantity null. Never invent one.',
-    '',
-    '# PRICE',
-    '- Attach each price to its own product using word order and grammar. Price may come before or after the product: "110rs khand 10kg", "khand 10kg 110".',
-    '- In a list, a price after a product belongs to that product only, not to earlier ones.',
-    '- "total" (default): rupees for the whole quantity said. "khand 3kg 100" = amount 100.',
-    '- "per_unit": only when a rate is said (bhav, rate, "na kilo", "per kg", "kilo na 60", "10 vala" packets). Put it in rate, per kg / litre / piece / packet. Do NOT multiply.',
-    '- "20 ni khand" / "20 ki chini" / "20 rupiya nu jiru" = amount 20 with quantity null.',
-    '- A bare number after a quantity is usually the total price. If it could honestly be either price or quantity, set that item uncertain.',
-    '- No price said: amount and rate null. Never invent, calculate or round. The app adds saved prices.',
-    '- "kul/total 500" is billTotal, not an item price. Never split it across items.',
-    '',
-    '# CORRECTIONS AND EXTRA WORDS',
-    '- "nahi / na na / sorry / ની જગ્યાએ" corrects what was just said: keep only the final value, and include the whole corrected phrase in evidence.',
-    '- "cancel / kadhi nakho / rehva do" removes that item.',
-    '- Words such as lakho, likho, entry karo, bill banavo, ane, and, khata, account, name, ok are never products.',
-    '',
-    '# PRODUCTS',
-    '- name = the product exactly as the shopkeeper meant it, written in Gujarati script (khand/sugar/चीनी = ખાંડ). Brand names are transliterated, not translated. Keep variety, brand, form and pack size. catalogName is always null.',
-    '- Never replace a product with a similar one. Keep every product, including repeats and unfamiliar ones; if unsure of the word, transliterate it as written and set uncertain.',
-    '- Rs, Rs., ₹, rupee(s), rupiya, રૂપિયા, रुपये written before OR after a number mean that number is the price of its product, never a quantity.',
-    '',
-    '# EVIDENCE',
-    'evidence = one continuous piece copied character for character from the message, covering that item\'s product, quantity and price. Do not translate, fix spelling or reorder it.',
-    '',
-    '# DATE',
-    'Only if said: aaje = today; kal/gaikale/ગઈકાલે = yesterday (in an entry it means the past); parso/parmdivse = 2 days before; or an explicit date (day first). Format YYYY-MM-DD relative to Today. Otherwise null.',
-    '',
-    '# DOUBT',
-    'If something that changes money, weight, product or customer is unclear, set uncertain true (on the item and on the whole entry) with a short note in simple English naming exactly what to check. Do not mark clear items.',
-    '',
-    '# OUTPUT: only this JSON',
-    '{"customer":string|null,"mode":"credit|payment|cash","date":string|null,"paymentAmount":number|null,"billTotal":number|null,"uncertain":boolean,"note":string,"items":[{"catalogName":string|null,"name":string,"quantity":number|null,"unit":"kg|g|l|ml|pc|pkt|","amount":number|null,"rate":number|null,"priceKind":"total|per_unit|null","evidence":string,"uncertain":boolean,"note":string}]}',
-    '',
-    '# EXAMPLES',
-    'Message: "Ajaybhina khatama bajro 2kg khand 3kg 100rs"',
-    '{"customer":"Ajaybhai","mode":"credit","date":null,"paymentAmount":null,"billTotal":null,"uncertain":false,"note":"","items":[{"catalogName":null,"name":"બાજરી","quantity":2,"unit":"kg","amount":null,"rate":null,"priceKind":null,"evidence":"bajro 2kg","uncertain":false,"note":""},{"catalogName":null,"name":"ખાંડ","quantity":3,"unit":"kg","amount":100,"rate":null,"priceKind":"total","evidence":"khand 3kg 100rs","uncertain":false,"note":""}]}',
-    'Message: "cash bill sava be kilo chokha 60 na kilo ane 20 ni jeeru"',
-    '{"customer":null,"mode":"cash","date":null,"paymentAmount":null,"billTotal":null,"uncertain":false,"note":"","items":[{"catalogName":null,"name":"ચોખા","quantity":2.25,"unit":"kg","amount":null,"rate":60,"priceKind":"per_unit","evidence":"sava be kilo chokha 60 na kilo","uncertain":false,"note":""},{"catalogName":null,"name":"જીરું","quantity":null,"unit":"","amount":20,"rate":null,"priceKind":"total","evidence":"20 ni jeeru","uncertain":false,"note":""}]}',
-    'Message: "rakesh bhai udhar khand 2kg nahi 3kg lakho"',
-    '{"customer":"Rakeshbhai","mode":"credit","date":null,"paymentAmount":null,"billTotal":null,"uncertain":false,"note":"","items":[{"catalogName":null,"name":"ખાંડ","quantity":3,"unit":"kg","amount":null,"rate":null,"priceKind":null,"evidence":"khand 2kg nahi 3kg","uncertain":false,"note":""}]}',
-    'Message: "Ajay e 500 rupiya jama karavya"',
-    '{"customer":"Ajay","mode":"payment","date":null,"paymentAmount":500,"billTotal":null,"uncertain":false,"note":"","items":[]}'
+    'This is a grocery shop bill or khata entry written or spoken in Gujarati, Hindi or English. Convert it into the JSON below.',
+    'Rules:',
+    '1. One item for every product, in the same order. Never skip, merge, add or replace a product.',
+    '2. src = the product words copied exactly from the message (no quantity or price). name = the same product in Gujarati script; if src is already Gujarati, copy it unchanged.',
+    '3. quantity and unit (kg,g,l,ml,pc,pkt) only if said, else null. A pack size such as "Parle 100g" stays in the name.',
+    '4. A number with Rs, ₹, rupees, rupiya, રૂપિયા or रुपये before or after it is the price. amount = price for that item; rate = per-unit price only if said (bhav, per kg).',
+    '5. Each price and quantity belongs to its own product. Never invent or calculate. If unclear, set uncertain true and explain in note.',
+    '6. customer = person named, else null. mode = "payment" (money received, no goods), "cash" (paid now or no customer), else "credit". date = YYYY-MM-DD only if said.',
+    '7. evidence = the exact part of the message for that item.',
+    'Return only JSON: {"customer":null,"mode":"credit","date":null,"paymentAmount":null,"billTotal":null,"uncertain":false,"note":"","items":[{"src":"","name":"","quantity":null,"unit":"","amount":null,"rate":null,"priceKind":"total|per_unit|null","evidence":"","uncertain":false,"note":""}]}'
   ].join('\n');
 
   const user = 'Today: ' + (b.today || Utilities.formatDate(new Date(), BHAVANI.TIME_ZONE, 'yyyy-MM-dd')) +
