@@ -18,7 +18,7 @@
  */
 
 const BHAVANI = {
-  SPREADSHEET_ID: '1vtC1MxQ2M00JgDBmV6bGRwOyVNU4VTMyDmjbrGfrXKU',
+  SPREADSHEET_ID: '19o9leg2Ijrv-wX6isFnmWvmoyj9_kCSMWvOBrSwpbUc',
   TIME_ZONE: 'Asia/Kolkata',
   LOCK_WAIT_MS: 20000,
   MAX_BATCH: 100,
@@ -115,10 +115,10 @@ function doPost(e) {
       result = aiUnderstand_(body);
     } else if (action === 'transcribe') {
       result = transcribe_(body);
-    } else if (action === 'gunames') {
-      result = gujaratiNames_(body);
     } else if (action === 'ai2') {
       result = aiMap_(body);
+    } else if (action === 'gunames') {
+      result = gujaratiNames_(body);
     } else if (action === 'names') {
       result = names_(body);
     } else if (action === 'assist') {
@@ -378,11 +378,7 @@ function reminderFolder_() {
   const props = PropertiesService.getScriptProperties();
   const savedId = props.getProperty('BHAVANI_REMINDERS_FOLDER_ID');
   if (savedId) {
-    try {
-      const item = DriveApp.getFileById(savedId);
-      if (item.getMimeType() === MimeType.FOLDER && !item.isTrashed()) return DriveApp.getFolderById(savedId);
-    } catch (e) { /* missing: find or create a folder below */ }
-    props.deleteProperty('BHAVANI_REMINDERS_FOLDER_ID');
+    try { return DriveApp.getFolderById(savedId); } catch (e) { /* recreate below if folder was removed */ }
   }
   const matches = DriveApp.getFoldersByName(REMINDER_FOLDER_NAME_);
   const folder = matches.hasNext() ? matches.next() : DriveApp.createFolder(REMINDER_FOLDER_NAME_);
@@ -724,7 +720,7 @@ function runBatch_(ops) {
         if (!legacy && info.opId === meta.opId) { processed++; revs[key] = info.rev; return; } // this exact request was already saved
         if (!legacy && !written[key]) {
           const mine = devOf_(info.opId) === meta.dev;
-          const stale = meta.base === null || meta.base < info.rev;
+          const stale = meta.base === null ? (info.rev > 0 || !!info.opId) : meta.base < info.rev; // a row never touched by this version accepts a base-less (older app) edit
           if (stale && !mine) {
             trash.push(trashObj_(op.sheet, rid, 'rejected', 'Older edit; another device saved newer data first', info.rev, meta.dev, item));
             conflicts.push({ sheet: op.sheet, id: rid, kind: 'stale', reason: 'Another device saved newer data first. Your older edit was kept in Trash.' });
@@ -871,7 +867,7 @@ function mistralKey_() {
 }
 
 /** One chat call returning parsed JSON. provider: 'groq' (default) or 'mistral' (backup). */
-function llm_(system, user, provider, effort) {
+function llm_(system, user, provider, opts) {
   const m = provider === 'mistral';
   const res = UrlFetchApp.fetch(m ? 'https://api.mistral.ai/v1/chat/completions' : 'https://api.groq.com/openai/v1/chat/completions', {
     method: 'post',
@@ -881,7 +877,7 @@ function llm_(system, user, provider, effort) {
     payload: JSON.stringify({
       model: m ? 'codestral-2508' : 'openai/gpt-oss-120b',
       temperature: 0,
-      ...(m ? {} : { reasoning_effort: effort || 'medium' }),
+      ...(m ? {} : { reasoning_effort: (opts && opts.effort) || 'medium' }),
       response_format: { type: 'json_object' },
       messages: [{ role: 'system', content: system }, { role: 'user', content: user }]
     })
@@ -898,16 +894,41 @@ function aiUnderstand_(b) {
   const products = (b.products || []).slice(0, 1500);
 
   const system = [
-    'This is a grocery shop bill or khata entry written or spoken in Gujarati, Hindi or English. Convert it into the JSON below.',
-    'Rules:',
-    '1. One item for every product, in the same order. Never skip, merge, add or replace a product.',
-    '2. src = the product words copied exactly from the message (no quantity or price). name = the same product in Gujarati script; if src is already Gujarati, copy it unchanged.',
-    '3. quantity and unit (kg,g,l,ml,pc,pkt) only if said, else null. A pack size such as "Parle 100g" stays in the name.',
-    '4. A number with Rs, ₹, rupees, rupiya, રૂપિયા or रुपये before or after it is the price. amount = price for that item; rate = per-unit price only if said (bhav, per kg).',
-    '5. Each price and quantity belongs to its own product. Never invent or calculate. If unclear, set uncertain true and explain in note.',
-    '6. customer = person named, else null. mode = "payment" (money received, no goods), "cash" (paid now or no customer), else "credit". date = YYYY-MM-DD only if said.',
-    '7. evidence = the exact part of the message for that item.',
-    'Return only JSON: {"customer":null,"mode":"credit","date":null,"paymentAmount":null,"billTotal":null,"uncertain":false,"note":"","items":[{"src":"","name":"","quantity":null,"unit":"","amount":null,"rate":null,"priceKind":"total|per_unit|null","evidence":"","uncertain":false,"note":""}]}'
+    'You are the billing clerk of a Gujarati grocery shop (Bhavani Provision Store, Jamnagar). Read the shopkeeper\'s message (Gujarati, Hindi, English or mixed, often Gujarati/Hindi written in English letters, with spelling mistakes) and list EVERY product with its quantity and price. Be exact.',
+    '',
+    '# RULES',
+    '1. One item per product written, in the same order. Count them first and put the count in itemCount. Never skip, merge, repeat or invent a product.',
+    '2. Spelling mistakes: fix them by sound. If a word is the same product as a catalogue product apart from spelling (about 90% the same, e.g. "khan" = khand, "chokkha" = chokha), use that catalogue product: catalogName = the text before the first "|" of its line. If it is not clearly ONE catalogue product, catalogName = null and name = the words as written. NEVER choose a similar but different product (toor dal is not chana dal, atta is not maida, oil is not ghee). If only a general word like "dal" or "tel" was said and several fit, catalogName = null and uncertain = true.',
+    '3. Gujarati names: nameGu = the product name in Gujarati script for EVERY item (catalogue match: its Gujarati name; otherwise write the name in Gujarati letters, brands by sound). name = the words as written.',
+    '4. Quantity and unit (kg, g, l, ml, pc, pkt): kilo = kg, gram = g, litre = l, aadho = 0.5, pa/paav = 0.25, pono = 0.75, sava = 1.25, dodh = 1.5, adhi/dhai = 2.5 ("sava be" = 2.25, "sade teen" = 3.5). Hundreds without "kilo" are grams: so = 100, baso = 200, adhiso = 250, pansho = 500. A pack size that belongs to the product ("Parle 100g 2 packet") stays in the name and the quantity is the count (2 pkt). No quantity said: null. Never guess.',
+    '5. Price: Rs, Rs., ₹, rupees, rupiya, રૂપિયા, रुपये, रु and "/-" written BEFORE or AFTER a number mean that number is a price. Give each price to its own product only. Default priceKind = "total" (rupees for the whole quantity, put in amount). A rate ("per kg", "/kg", "kilo na 60", "bhav") is priceKind = "per_unit", put in rate, never multiplied. No price said: amount and rate null. Never invent, calculate or round.',
+    '6. Serial numbers at the start of a line ("1.", "2)", "(3)") are not quantities or prices. Letters belong to the name ("Parle G", "Tata Salt").',
+    '7. "kul / total 500" is billTotal, not an item price.',
+    '8. Corrections ("nahi", "sorry", "ni jagyae") keep only the final value. "cancel / rehva do" removes that item. Words like lakho, likho, ane, and, bill banavo, khata, account are never products.',
+    '',
+    '# CUSTOMER, MODE, DATE',
+    '- customer: a person (bhai, ben, kaka, "<name> na khatama"). If it sounds like an existing customer, return that name exactly as listed; otherwise the cleaned spoken name; nobody: null.',
+    '- mode: "payment" = money received from the customer (jama, aapya, received) with no products, amount in paymentAmount; "cash" = paid now (cash, rokda) or no customer and no udhar word; "credit" = on account (khata, udhar, baki).',
+    '- date: only if said (aaje = today, kal = yesterday, parso = 2 days ago, or a written date, day first) as YYYY-MM-DD relative to Today; otherwise null.',
+    '',
+    '# DOUBT AND EVIDENCE',
+    '- If something about money, weight, product or customer is unclear, set uncertain = true (on that item and on the entry) with a short note in simple English. Do not mark clear items.',
+    '- evidence = one piece of the message copied exactly (no translating, no fixing) that holds that item\'s product, quantity and price.',
+    '',
+    '# OUTPUT: only this JSON',
+    '{"customer":string|null,"mode":"credit|payment|cash","date":string|null,"paymentAmount":number|null,"billTotal":number|null,"uncertain":boolean,"note":string,"itemCount":number,"items":[{"catalogName":string|null,"name":string,"nameGu":string,"quantity":number|null,"unit":"kg|g|l|ml|pc|pkt|","amount":number|null,"rate":number|null,"priceKind":"total|per_unit|null","evidence":string,"uncertain":boolean,"note":string}]}',
+    '',
+    '# EXAMPLES',
+    'Message: "Ajaybhina khatama bajro 2kg khand 3kg 100rs"',
+    '{"customer":"Ajaybhai","mode":"credit","date":null,"paymentAmount":null,"billTotal":null,"uncertain":false,"note":"","items":[{"catalogName":"બાજરી","name":"bajro","quantity":2,"unit":"kg","amount":null,"rate":null,"priceKind":null,"evidence":"bajro 2kg","uncertain":false,"note":""},{"catalogName":"ખાંડ","name":"khand","quantity":3,"unit":"kg","amount":100,"rate":null,"priceKind":"total","evidence":"khand 3kg 100rs","uncertain":false,"note":""}]}',
+    'Message: "cash bill sava be kilo chokha 60 na kilo ane 20 ni jeeru"',
+    '{"customer":null,"mode":"cash","date":null,"paymentAmount":null,"billTotal":null,"uncertain":false,"note":"","items":[{"catalogName":"ચોખા","name":"chokha","quantity":2.25,"unit":"kg","amount":null,"rate":60,"priceKind":"per_unit","evidence":"sava be kilo chokha 60 na kilo","uncertain":false,"note":""},{"catalogName":"જીરું","name":"jeeru","quantity":null,"unit":"","amount":20,"rate":null,"priceKind":"total","evidence":"20 ni jeeru","uncertain":false,"note":""}]}',
+    'Message: "rakesh bhai udhar khand 2kg nahi 3kg lakho"',
+    '{"customer":"Rakeshbhai","mode":"credit","date":null,"paymentAmount":null,"billTotal":null,"uncertain":false,"note":"","items":[{"catalogName":"ખાંડ","name":"khand","quantity":3,"unit":"kg","amount":null,"rate":null,"priceKind":null,"evidence":"khand 2kg nahi 3kg","uncertain":false,"note":""}]}',
+    'Message: "1. Parle G 5 packet Rs 50\\n2) rupiya 90 khand 2 kilo\\n3. Tel 1 ltr 150/-"',
+    '{"customer":null,"mode":"cash","date":null,"paymentAmount":null,"billTotal":null,"uncertain":false,"note":"","itemCount":3,"items":[{"catalogName":null,"name":"Parle G","nameGu":"પારલે જી","quantity":5,"unit":"pkt","amount":50,"rate":null,"priceKind":"total","evidence":"Parle G 5 packet Rs 50","uncertain":false,"note":""},{"catalogName":"ખાંડ","name":"khand","nameGu":"ખાંડ","quantity":2,"unit":"kg","amount":90,"rate":null,"priceKind":"total","evidence":"rupiya 90 khand 2 kilo","uncertain":false,"note":""},{"catalogName":"તેલ","name":"Tel","nameGu":"તેલ","quantity":1,"unit":"l","amount":150,"rate":null,"priceKind":"total","evidence":"Tel 1 ltr 150/-","uncertain":false,"note":""}]}',
+    'Message: "Ajay e 500 rupiya jama karavya"',
+    '{"customer":"Ajay","mode":"payment","date":null,"paymentAmount":500,"billTotal":null,"uncertain":false,"note":"","items":[]}'
   ].join('\n');
 
   const user = 'Today: ' + (b.today || Utilities.formatDate(new Date(), BHAVANI.TIME_ZONE, 'yyyy-MM-dd')) +
@@ -1052,7 +1073,26 @@ function aiMap_(b) {
     chunks: (b.chunks || []).slice(0, 60),
     catalogue: b.catalogue || undefined
   });
-  return { ok: true, provider: b.provider === 'mistral' ? 'mistral' : 'groq', result: llm_(system, user, b.provider) };
+  return { ok: true, provider: b.provider === 'mistral' ? 'mistral' : 'groq', result: llm_(system, user, b.provider, { effort: 'low' }) };
+}
+
+/** Converts product names (any script) to Gujarati script. Names only: it never touches numbers or prices. */
+function gujaratiNames_(b) {
+  const names = (b.names || []).map(function(x) { return String(x || '').trim().slice(0, 80); }).filter(function(x) { return x; }).slice(0, 60);
+  if (!names.length) return { ok: true, names: {} };
+  const system = [
+    'You write grocery product names in Gujarati script, the way a Gujarati kirana (provision) shop writes them in its price list.',
+    'Input: a JSON list of product names written in English, Hinglish, Hindi or Gujarati letters. Output the SAME product in Gujarati script.',
+    '- khand/sugar -> ખાંડ, tel/oil -> તેલ, chokha/rice -> ચોખા, jeeru/cumin -> જીરું, haldar/turmeric -> હળદર, mithu/salt -> મીઠું, chai patti -> ચા પત્તી.',
+    '- Brand names are transliterated by sound: Parle G -> પારલે જી, Tata Salt -> ટાટા મીઠું, Maggi -> મેગી, Amul Butter -> અમૂલ બટર.',
+    '- Keep pack sizes and numbers as written (100g, 500 ml, 1 kg).',
+    '- NEVER change which product it is, never replace it with a similar product, never drop words, never add words. If unsure, transliterate the sounds.',
+    'Reply ONLY JSON: {"names":{"<input name exactly as given>":"<Gujarati name>"}} with one entry per input name.'
+  ].join('\n');
+  let out;
+  try { out = llm_(system, JSON.stringify(names), b.provider || 'groq', { effort: 'low' }); }
+  catch (e) { out = llm_(system, JSON.stringify(names), 'mistral'); }
+  return { ok: true, names: out.names || {} };
 }
 
 function whisper_(blob, lang, hint) {
@@ -1108,13 +1148,4 @@ function testMistral() {
   const r = aiUnderstand_({ provider: 'mistral', text: 'Ajay account ma 2 kilo khand lakho', today: Utilities.formatDate(new Date(), BHAVANI.TIME_ZONE, 'yyyy-MM-dd'), customers: ['Ajaybhai', 'Rakeshbhai'], products: ['ખાંડ|Sugar|Khand|', 'ચોખા|Rice|Chokha|chawal'] });
   Logger.log(JSON.stringify(r));
   return r;
-}
-/** Gujarati spelling for grocery names. Never sees quantities or prices. */
-function gujaratiNames_(b) {
-  const names = (b.names || []).slice(0, 80);
-  const system = 'Write each grocery product name (English, Hinglish or Hindi) in Gujarati script, using the Gujarati shop word for common goods (sugar/chini = ખાંડ, rice = ચોખા). Transliterate brands and unknown words; never substitute a different or similar product; keep numbers, sizes and variety words. Reply ONLY JSON {"items":[{"i":number,"gu":string}]}, one for every input i.';
-  const out = llm_(system, JSON.stringify(names.map(function (n, i) { return { i: i, name: n }; })), b.provider, 'low');
-  const map = {};
-  (out.items || []).forEach(function (x) { if (names[x.i] !== undefined && /[\u0A80-\u0AFF]/.test(x.gu || '')) map[names[x.i]] = x.gu; });
-  return { ok: true, names: map };
 }
