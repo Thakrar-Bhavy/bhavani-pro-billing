@@ -81,6 +81,7 @@ button.ghost{border-color:#d3dcea}
 .actions{grid-template-columns:repeat(3,1fr);position:sticky;bottom:0;background:var(--bg);padding:10px 0 calc(10px + env(safe-area-inset-bottom))}
 .actions button{font-size:13px;padding:10px 4px}
 .actions #bvPrint{grid-column:1/-1;order:-1;flex-direction:row;justify-content:center;gap:10px;font-size:18px;min-height:56px}
+#billView.editing .in>:not(#bvEdit),#billView.editing #bvEditBtn{display:none}
 </style></head><body>
 <header class="top"><div class="brand"><div class="logo">B</div><div><b>Bhavani Bill</b><small>Quick bills &amp; printing</small></div></div><button class="icon" id="keyBtn" hidden title="AI key" aria-label="AI key">AI key</button></header>
 <main>
@@ -88,7 +89,7 @@ button.ghost{border-color:#d3dcea}
  <div class="card"><h3>Quick bill <small>AI understands your list</small></h3>
   <label class="f" for="qText">Write products, quantity and price</label>
   <div class="boxwrap"><textarea id="qText" placeholder="ખાંડ 2 કિલો 90 રૂપિયા&#10;sarash sabun 3 nang 10 rs&#10;tel 1 litar 150"></textarea><button class="mic" id="qMic" type="button" title="Speak" aria-label="Speak">🎙</button></div>
-  <div class="row"><select id="qLang" class="fix" style="width:auto" aria-label="Voice language"><option value="gu-IN">ગુજરાતી</option><option value="hi-IN">हिन्दी</option><option value="en-IN">English</option></select><button class="ghost fix" id="qClear" type="button">Clear</button><button class="primary" id="qGo" type="button">✨ Understand</button></div>
+  <div class="row"><select id="qLang" class="fix" style="width:auto" aria-label="Voice and result language"><option value="gu-IN">ગુજરાતી</option><option value="hi-IN">हिन्दी</option><option value="en-IN">English</option><option value="gl">Gujlish</option><option value="hl">Hinglish</option></select><button class="ghost fix" id="qClear" type="button">Clear</button><button class="primary" id="qGo" type="button">✨ Understand</button></div>
   <div class="status" id="qStatus"></div>
  </div>
  <div class="card" id="qReview" hidden><h3>Check your bill <small>edit anything if needed</small></h3><div id="qWarn"></div><div id="qItems"></div>
@@ -116,7 +117,8 @@ button.ghost{border-color:#d3dcea}
   <div class="note">The list shows every Bluetooth device that is switched on near this phone right now. Choose your printer from it.</div>
   <div id="pSaved" style="margin-top:10px"></div><div class="note" id="pDiag"></div></div>
  <div class="card"><h3>Print settings</h3>
-  <div class="grid2"><div><label class="f" for="pStyle">Font style</label><select id="pStyle"><option value="normal">Normal</option><option value="medium">Medium</option><option value="dark">Dark</option><option value="bold">Bold</option></select></div>
+  <div class="grid3"><div><label class="f" for="pStyle">Font style</label><select id="pStyle"><option value="normal">Normal</option><option value="medium">Medium</option><option value="dark">Dark</option><option value="bold">Bold</option></select></div>
+  <div><label class="f" for="pSize">Font size</label><select id="pSize"></select></div>
   <div><label class="f" for="pPaper">Paper</label><select id="pPaper"><option value="auto">Auto</option><option value="58">58 mm</option><option value="80">80 mm</option></select></div></div>
   <div class="note" id="pPaperInfo"></div>
   <div class="row"><button class="soft" id="pTest" type="button">🧪 Test print</button></div></div>
@@ -132,8 +134,8 @@ button.ghost{border-color:#d3dcea}
 </main>
 <nav class="tabs" id="tabs"><button data-t="quick" class="on"><span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 4 14h7l-1 7 9-11h-7z"/></svg></span>Quick bill</button><button data-t="manual"><span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg></span>Manual</button><button data-t="history"><span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4l3 2M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5"/></svg></span>History</button><button data-t="printer"><span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3h10v6M7 17H4v-8h16v8h-3M7 14h10v7H7z"/></svg></span>Printer</button></nav>
 
-<div class="sheet" id="billView" hidden><div class="bar"><button id="bvBack" type="button">← Back</button><b id="bvTitle">Bill</b><button id="bvNew" type="button">＋ New</button></div>
- <div class="in"><label class="f">Product name language</label><div class="chips" id="bvLang"></div><div class="status" id="bvStatus"></div>
+<div class="sheet" id="billView" hidden><div class="bar"><button id="bvBack" type="button">← Back</button><b id="bvTitle">Bill</b><button id="bvEditBtn" type="button">✎ Edit</button><button id="bvNew" type="button">＋ New</button></div>
+ <div class="in"><label class="f">Product name language</label><div id="bvEdit" hidden><div id="eItems"></div><button class="soft big" id="eAdd" type="button">＋ Add item</button><div class="totalbar"><span>Total</span><b id="eTotal">₹0</b></div><div class="row"><button class="ghost" id="eCancel" type="button">Cancel</button><button class="primary" id="eSave" type="button">Save changes</button></div></div><div class="chips" id="bvLang"></div><div class="status" id="bvStatus"></div>
   <div class="prevbox" style="max-height:none"><canvas id="bvCanvas" width="384" height="10"></canvas></div>
   <div class="actions"><button class="primary" id="bvPrint" type="button"><span>🖨</span>Print</button><button class="soft" id="bvCopy" type="button"><span>📋</span>Copy as message</button><button class="soft" id="bvImg" type="button"><span>🖼</span>Send as image</button><button class="soft" id="bvPdf" type="button"><span>📄</span>Send as PDF</button></div></div></div>
 
@@ -154,7 +156,7 @@ const fmtN=n=>{n=Number(n);if(!isFinite(n))return'';return String(Math.round(n*1
 const rs=n=>'₹'+(Number.isInteger(n)?n:n.toFixed(2));
 const toAscii=s=>String(s).replace(/[૦-૯]/g,c=>String(c.charCodeAt(0)-0x0AE6)).replace(/[०-९]/g,c=>String(c.charCodeAt(0)-0x0966));
 const norm=s=>toAscii(s).toLowerCase().replace(/[.,;:!?()'"`~_\-/\\]/g,' ').replace(/\s+/g,' ').trim();
-const LANGS={gu:'ગુજરાતી',hi:'हिन्दी',en:'English'};
+const LANGS={gu:'ગુજરાતી',hi:'हिन्दी',en:'English',gl:'Gujlish',hl:'Hinglish'};
 const SCRIPT={gu:/[\u0A80-\u0AFF]/,hi:/[\u0900-\u097F]/,en:/[A-Za-z]/};
 const isLatin=s=>/^[\x00-\x7F\s]+$/.test(s);
 
@@ -194,7 +196,8 @@ urad dal|અડદ દાળ|उड़द दाल|adad dal
 masoor dal|મસૂર દાળ|मसूर दाल
 moong|મગ|मूंग|mag
 chickpeas|ચણા|चना|chana
-gram flour|ચણાનો લોટ|बेसन|besan,chana lot
+gram flour|ચણાનો લોટ|बेसन|chana lot
+besan|બેસન|बेसन|beshan,bessan,બેશન,बेशन
 semolina|રવો|सूजी|ravo,suji,rava
 poha|પૌંઆ|पोहा|pauva
 groundnut oil|સીંગતેલ|मूंगफली का तेल|singtel,shingtel,sing tel
@@ -260,8 +263,9 @@ DICT_SRC.split('\n').forEach(l=>{const[p0,gu,hi,al]=l.split('|');const e={en:p0.
 const dictHit=s=>DICT.get(norm(s))||null;
 
 /* ================= settings / state ================= */
-const SET=Object.assign({style:'bold',size:12,paper:'auto',shop:'',lang:'gu'},LS.get('bb_set',{}));
+const SET=Object.assign({style:'medium',size:15,paper:'58',shop:'',lang:'gu'},LS.get('bb_set',{}));
 const saveSet=()=>LS.set('bb_set',SET);
+if(SET.def!==2){Object.assign(SET,{style:'medium',size:15,paper:'58',def:2});saveSet();LS.set('bb_tr',{})}
 const getKey=()=>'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';
 const trCache=LS.get('bb_tr',{});
 const M_QUICK='openai/gpt-oss-20b',M_STRONG='openai/gpt-oss-120b';
@@ -300,14 +304,15 @@ function parseJson(t){t=String(t).trim().replace(/^```(?:json)?/i,'').replace(/`
 
 /* ================= Quick entry: understand ================= */
 const SYS_ITEMS=`You read a numbered bill list for a Gujarati grocery shop (Gujarati, Hindi, English or mixed, any script, with spelling mistakes). Return ONLY compact JSON:
-{"items":[{"n":<line number>,"name":<product name only, without the bought quantity or price>,"gu":<same product in Gujarati letters>,"qty":<number>,"unit":"kg|g|l|ml|pc|pkt|dozen","priceKind":"total|rate|unclear","price":<number>,"sure":<boolean>}]}
-Rules: include EVERY product of EVERY line (a line may hold several); never skip, invent or merge. Fix spelling only when 90%+ sure by sound; never swap a product, else keep the words and sure=false. Product size words stay in the name. If no quantity is written, qty=0. No unit = pc (nang/nag = pc). Keep g and ml. price = rupees written, 0 if none. priceKind "rate" if per unit (per, @, each, bhav, ના ભાવે), "total" if for the whole quantity, else "unclear". No arithmetic; copy numbers exactly.`;
+{"items":[{"n":<line number>,"name":<the user's own product words copied letter for letter, without the bought quantity or price>,"gu":<same product in Gujarati letters>,"qty":<number>,"unit":"kg|g|l|ml|pc|pkt|dozen","priceKind":"total|rate|unclear","price":<number>,"sure":<boolean>}]}
+Rules: include EVERY product of EVERY line (a line may hold several); never skip, invent or merge. "name" is never translated or changed. "gu" is the SAME words in Gujarati script with standard spelling (beshan = બેસન). Correct a spelling mistake only when you are 100% sure it is the same product; if any doubt, keep the sound exactly and sure=false. Never replace a product or brand with a similar one (saras sabun is NOT sarsav oil). Product size words stay in the name. If no quantity is written, qty=0. No unit = pc (nang/nag = pc). Keep g and ml. price = rupees written, 0 if none. priceKind "rate" if per unit (per, @, each, bhav, ના ભાવે), "total" if for the whole quantity, else "unclear". No arithmetic; copy numbers exactly.`;
 function lineSplit(text){return toAscii(text).split(/\n+/).map(s=>s.trim()).filter(Boolean)}
 function numsIn(s){return(s.match(/\d+(?:\.\d+)?/g)||[]).map(Number)}
 /* reads the list in small batches and verifies that no line or number was left out */
 function missed(items,lines){
  return lines.map((l,i)=>i).filter(i=>{
   const own=items.filter(x=>x.i===i);if(!own.length)return true;
+  const nums=numsIn(lines[i]);if(nums.length&&own.some(x=>Number(x.price)>0&&!nums.includes(Number(x.price))))return true;
   const used=own.flatMap(x=>[Number(x.qty),Number(x.price)]);
   return numsIn(lines[i]).some(v=>{const k=used.indexOf(v);if(k<0)return !own.some(x=>numsIn(toAscii(x.name||'')).includes(v));used[k]=NaN;return false});
  });
@@ -376,10 +381,11 @@ function cleanName(name,x){
 }
 function toRow(x,src){
  x={...x,name:cleanName(x.name,x),gu:cleanName(x.gu,x),hi:cleanName(x.hi,x),en:cleanName(x.en,x)};
- const hit=dictHit(x.en||'')||dictHit(x.name||'')||dictHit(x.gu||'');
+ const hit=dictHit(x.name||'')||dictHit(x.gu||''); /* only the user's own words */
  const names=hit?{gu:hit.gu,hi:hit.hi,en:hit.en}:{gu:SCRIPT.gu.test(x.gu||'')?x.gu:'',hi:SCRIPT.hi.test(x.hi||'')?x.hi:'',en:/[A-Za-z]/.test(x.en||'')?x.en:''};
  let mode=x.priceKind==='rate'?'rate':'total';const unclear=x.priceKind==='unclear'&&Number(x.qty)>0&&Number(x.qty)!==1&&Number(x.price)>0;
  const flags=[];
+ if(x.line&&!norm(x.name).split(' ').every(w=>norm(x.line).includes(w)))flags.push('Name differs from what you typed: "'+x.line+'"');
  if(x.sure===false)flags.push(x.note?('Not sure: '+x.note):'Not sure about this product — please check the name');
  if(unclear)flags.push('Is ₹'+fmtN(x.price)+' the total or per '+(UNIT_LBL.en[RATE_UNIT[x.unit]])+'? Tap "Price is" to change');
  if(!(Number(x.price)>0))flags.push('No price found — enter the price');
@@ -420,7 +426,7 @@ function rowHTML(r,i,tab){
 function bindRows(host,rows,after){
  host.oninput=e=>{const row=e.target.closest('.irow');if(!row||!e.target.dataset.f)return;const r=rows[+row.dataset.i],f=e.target.dataset.f;
   r[f]=(f==='qty'||f==='price')?e.target.value:e.target.value;
-  if(f==='name'){r.names={gu:'',hi:'',en:''};const h=dictHit(r.name);if(h)r.names={gu:h.gu,hi:h.hi,en:h.en}}
+  if(f==='name'){r.src=undefined;r.names={gu:'',hi:'',en:''};const h=dictHit(r.name);if(h)r.names={gu:h.gu,hi:h.hi,en:h.en}}
   row.querySelector('.amt').textContent=rs(amountOf(numRow(r)));after(false)};
  host.onchange=e=>{const row=e.target.closest('.irow');if(!row||!e.target.dataset.f)return;if(e.target.dataset.f==='unit'||e.target.dataset.f==='mode'){after(true)}};
  host.onclick=e=>{const d=e.target.closest('[data-del]');if(d){rows.splice(+d.dataset.del,1);after(true)}};
@@ -433,14 +439,26 @@ function renderQ(banner){
  $('qTotal').textContent=rs(billTotal(qRows.map(numRow)));
  bindRows(host,qRows,full=>{if(full)renderQ(qBanner);else $('qTotal').textContent=rs(billTotal(qRows.map(numRow)))});
 }
-$('qGo').onclick=understand;
+const qOut=()=>({'gu-IN':'gu','hi-IN':'hi','en-IN':'en'})[$('qLang').value]||$('qLang').value;
+async function showInLang(){
+ const lang=qOut(),rows=qRows.filter(r=>String(r.name).trim());if(!rows.length)return;
+ rows.forEach(r=>{if(r.src===undefined)r.src=r.name});
+ const items=rows.map(r=>({name:r.src,names:r.names}));
+ await ensureNames({items},lang);
+ if(lang!==qOut())return;
+ rows.forEach((r,i)=>{if(r.src!==items[i].name)return;r.name=nameFor(items[i],lang);
+  const c=cached(r.src);if(c&&!(r.names&&r.names.gu))r.names={gu:c.gu,hi:c.hi,en:c.en}});
+ renderQ(qBanner);
+}
+$('qLang').onchange=showInLang;
+$('qGo').onclick=async()=>{await understand();await showInLang()};
 $('qClear').onclick=()=>{$('qText').value='';qRows=[];$('qReview').hidden=true;$('qStatus').textContent=''};
 $('qAdd').onclick=()=>{qRows.push({name:'',names:{gu:'',hi:'',en:''},qty:1,unit:'pc',mode:'total',price:0,ev:'',flags:[],warn:false});renderQ(qBanner)};
-$('qCreate').onclick=()=>createBill(qRows,'gu');
+$('qCreate').onclick=()=>createBill(qRows,qOut());
 /* voice */
 (function(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition,b=$('qMic');if(!SR){b.hidden=true;return}
  let rec=null;b.onclick=()=>{if(rec){rec.stop();return}
-  rec=new SR();rec.lang=$('qLang').value;rec.interimResults=false;rec.maxAlternatives=1;b.classList.add('rec');
+  rec=new SR();rec.lang={gl:'gu-IN',hl:'hi-IN'}[$('qLang').value]||$('qLang').value;rec.interimResults=false;rec.maxAlternatives=1;b.classList.add('rec');
   rec.onresult=e=>{const t=Array.from(e.results).map(r=>r[0].transcript).join(' ');const ta=$('qText');ta.value=(ta.value?ta.value.replace(/\s*$/,'\n'):'')+t};
   rec.onend=()=>{rec=null;b.classList.remove('rec')};rec.onerror=()=>{};try{rec.start()}catch(e){rec=null;b.classList.remove('rec')}}})();
 
@@ -490,7 +508,30 @@ const dayKey=t=>{const d=new Date(t);return d.getFullYear()+'-'+pad2(d.getMonth(
 
 /* ---- names in the chosen language ---- */
 function cached(name){return trCache[norm(name)]||null}
+/* Gujlish / Hinglish = the Gujarati / Hindi name written in English letters */
+const ROMAN_BASE={gl:'gu',hl:'hi'};
+function romanize(text){
+ const C='k kh g gh n ch chh j jh n t th d dh n t th d dh n n p f b bh m y r r l l l v sh sh s h'.split(' '),
+ V={5:'a',6:'a',7:'i',8:'i',9:'u',10:'u',11:'ru',13:'e',15:'e',16:'ai',17:'o',19:'o',20:'au'},
+ M={62:'a',63:'i',64:'i',65:'u',66:'u',67:'ru',69:'e',71:'e',72:'ai',73:'o',75:'o',76:'au'};
+ return String(text).replace(/[\u0900-\u097F\u0A80-\u0AFF]+/g,word=>{
+  const syl=[];
+  for(const ch of word){const n=ch.charCodeAt(0)&127,last=syl[syl.length-1];
+   if(n>=21&&n<=57)syl.push({c:C[n-21],v:'a',inh:true,m:''});
+   else if(n>=88&&n<=95)syl.push({c:['k','kh','g','z','d','dh','f','y'][n-88],v:'a',inh:true,m:''});
+   else if(V[n])syl.push({c:'',v:V[n],m:''});
+   else if(M[n]&&last){last.v=M[n];last.inh=false}
+   else if(n===77&&last){last.v='';last.inh=false}
+   else if((n===1||n===2)&&last)last.m='n';
+   else if(n>=102&&n<=111)syl.push({c:String(n-102),v:'',m:''});}
+  const end=syl[syl.length-1];if(end&&end.inh&&syl.length>1&&!end.m)end.v='';
+  for(let i=1;i<syl.length-1;i++){const x=syl[i];if(x.inh&&!x.m&&syl[i-1].v&&syl[i+1].c&&syl[i+1].v)x.v=''}
+  return syl.map(x=>x.c+x.v+(x.m&&/^[pbm]/.test((syl[syl.indexOf(x)+1]||{}).c||'')?'m':x.m)).join('');
+ });
+}
+const keepTyped=it=>isLatin(it.name)&&!dictHit(it.name); /* brands typed in English letters stay as typed */
 function nameFor(it,lang){
+ if(ROMAN_BASE[lang])return keepTyped(it)?it.name:romanize(nameFor(it,ROMAN_BASE[lang]));
  if(lang==='orig')return it.name;
  if(it.names&&it.names[lang])return it.names[lang];
  const c=cached(it.name);if(c&&c[lang])return c[lang];
@@ -498,9 +539,9 @@ function nameFor(it,lang){
  if(lang==='en'&&isLatin(it.name))return it.name;
  return it.name;
 }
-const needsName=(it,lang)=>{if(lang==='orig')return false;if(it.names&&it.names[lang])return false;const c=cached(it.name);if(c&&c[lang])return false;
+const needsName=(it,lang)=>{if(lang==='orig')return false;if(ROMAN_BASE[lang]){if(keepTyped(it))return false;lang=ROMAN_BASE[lang]}if(it.names&&it.names[lang])return false;const c=cached(it.name);if(c&&c[lang])return false;
  if(lang==='en')return !isLatin(it.name);return !SCRIPT[lang].test(it.name)};
-const SYS_TR=`You convert grocery product names for a Gujarati provision store bill. Return ONLY JSON {"names":[{"src":<name exactly as given>,"gu":<Gujarati letters>,"hi":<Devanagari letters>,"en":<English letters>}]}. Rules: keep the SAME product (never swap it for a similar one); for well-known staples use the usual name (sugar = ખાંડ = चीनी); for brand or unknown names just transliterate the sound into each script; keep numbers/sizes as they are; one entry per given name, none skipped.`;
+const SYS_TR=`You convert grocery product names for a Gujarati provision store bill. Return ONLY JSON {"names":[{"src":<name exactly as given>,"gu":<Gujarati letters>,"hi":<Devanagari letters>,"en":<English letters>}]}. Rules: keep the SAME product (never swap it for a similar one); for well-known staples use the usual name (sugar = ખાંડ = चीनी); for brand or unknown names just transliterate the sound into each script; keep numbers/sizes as they are; correct a spelling only when 100% sure it is the same product (beshan = બેસન), never replace it with a similar product; one entry per given name, none skipped.`;
 function trOK(e){return e&&SCRIPT.gu.test(e.gu||'')&&SCRIPT.hi.test(e.hi||'')&&/[A-Za-z]/.test(e.en||'')}
 async function ensureNames(b,lang){
  const miss=[...new Set(b.items.filter(i=>needsName(i,lang)).map(i=>i.name))];
@@ -527,40 +568,40 @@ function renderBill(b,o){
  o=o||{};const lang=o.lang||b.lang,W=o.W||paperW(),S=o.scale||1,k=W/990;
  const m=document.createElement('canvas').getContext('2d'),font=s=>`700 ${s*k}px ${FAM}`;
  const width=(t,s)=>{m.font=font(s);return m.measureText(t).width/k};
- const cmds=[];
- const text=(t,x,y,s,al)=>cmds.push({t,x,y,s,al:al||'left'});
+ const cmds=[],f=(SET.size||12)/12;
+ const text=(t,x,y,s,al)=>cmds.push({t,x,y,s:s*f,al:al||'left'});
  const line=(y,h,dash)=>cmds.push({y,h,dash});
- const fit=(t,s)=>Math.min(s,s*936/width(t,s));
- text(BILL.shop,495,90,fit(BILL.shop,60),'center');
- text(BILL.addr,495,176,46,'center');
- text(BILL.mob,495,251,46,'center');
- line(297,4,true);
- text('Date: '+dOnly(b.ts),26,364,43);
- line(414,4);
- text('Sr',32,474,42);text('Product',172,474,42);text('Qty',643,474,42,'right');text('Amount',957,474,42,'right');
- line(511,4);
- let y=511;
- b.items.forEach((it,i)=>{
-  const q=qtyText(it),a=rs(amountOf(it)),qx=Math.min(643,957-width(a,45)-30),max=qx-width(q,45)-25-172;
-  const lines=[];let cur='';
-  String(nameFor(it,lang)).split(/\s+/).forEach(w=>{
-   const t=cur?cur+' '+w:w;
-   if(width(t,45)<=max){cur=t;return}
-   if(cur)lines.push(cur);cur='';
-   for(const ch of Array.from(w)){if(cur&&width(cur+ch,45)>max){lines.push(cur);cur=''}cur+=ch}
-  });
-  lines.push(cur);
-  text(String(i+1),32,y+68,45);text(q,qx,y+68,45,'right');text(a,957,y+68,45,'right');
-  lines.forEach((t,n)=>text(t,172,y+68+n*58,45));
-  y+=107+(lines.length-1)*58;line(y,2);
+ const tw=(t,s)=>width(t,s*f);
+ const wrap=(t,s,max)=>{const out=[];let cur='';String(t).split(/\s+/).forEach(w=>{
+   const n=cur?cur+' '+w:w;if(tw(n,s)<=max){cur=n;return}
+   if(cur)out.push(cur);cur='';for(const ch of Array.from(w)){if(cur&&tw(cur+ch,s)>max){out.push(cur);cur=''}cur+=ch}});
+  out.push(cur);return out};
+ let y=0;
+ const centre=(t,s,gap)=>{y+=gap*f;wrap(t,s,936).forEach((l,n)=>{if(n)y+=s*1.3*f;text(l,495,y,s,'center')})};
+ centre(BILL.shop,60,90);centre(BILL.addr,46,86);centre(BILL.mob,46,75);
+ y+=46*f;line(y,4,true);
+ y+=67*f;text('Date: '+dOnly(b.ts),26,y,43);
+ y+=50*f;line(y,4);
+ const rows=b.items.map((it,i)=>({n:String(i+1),name:String(nameFor(it,lang)),q:qtyText(it),a:rs(amountOf(it))}));
+ const px=f<=1?172:32+Math.max(tw('Sr',42),tw(String(rows.length),45))+28;
+ const aw=Math.max(tw('Amount',42),...rows.map(r=>tw(r.a,45))),qw=Math.max(tw('Qty',42),...rows.map(r=>tw(r.q,45)));
+ const qx=Math.min(643,957-aw-30),stack=qx-qw-25-px<tw('Product',42);
+ const hs=stack?42*Math.min(1,(957-px-30)/(tw('Product',42)+tw('Amount',42))):42;
+ y+=60*f;text('Sr',32,y,hs);text('Product',px,y,hs);if(!stack)text('Qty',qx,y,42,'right');text('Amount',957,y,hs,'right');
+ y+=37*f;line(y,4);
+ rows.forEach(r=>{
+  const names=wrap(r.name,45,(stack?957:qx-qw-25)-px);
+  text(r.n,32,y+68*f,45);names.forEach((t,n)=>text(t,px,y+(68+n*58)*f,45));
+  const vy=y+(68+(stack?names.length*58:0))*f;
+  text(r.q,stack?px:qx,vy,45,stack?'left':'right');text(r.a,957,vy,45,'right');
+  y+=(107+(names.length-1+(stack?1:0))*58)*f;line(y,2);
  });
- line(y+22,6);
+ line(y+22*f,6);
  const tot=rs(b.items.reduce((s,i)=>s+amountOf(i),0));
- text('TOTAL',32,y+115,66);text(tot,957,y+115,66,'right');
- line(y+175,6);
- text(BILL.thanks,495,y+248,43,'center');
- text(BILL.again,495,y+319,43,'center');
- const H=Math.ceil((y+355)*k);
+ y+=115*f;text('TOTAL',32,y,66);if(tw('TOTAL',66)+tw(tot,66)>895)y+=80*f;text(tot,957,y,66,'right');
+ y+=60*f;line(y,6);
+ centre(BILL.thanks,43,73);centre(BILL.again,43,71);
+ const H=Math.ceil((y+36*f)*k);
  const c=document.createElement('canvas');c.width=W*S;c.height=H*S;const g=c.getContext('2d');g.scale(S,S);
  g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#000';g.strokeStyle='#000';g.textBaseline='alphabetic';
  cmds.forEach(d=>{if(d.t===undefined){g.lineWidth=Math.max(1,d.h*k);g.setLineDash(d.dash?[14*k,10*k]:[]);g.beginPath();g.moveTo(26*k,d.y*k);g.lineTo(962*k,d.y*k);g.stroke()}
@@ -573,8 +614,8 @@ function billText(b,lang){
 }
 
 /* ---- bill view ---- */
-function chipsFor(b){return['orig','gu','hi','en'].map(l=>`<button class="chip${b.lang===l?' on':''}" data-l="${l}" type="button">${l==='orig'?'As entered':LANGS[l]}</button>`).join('')}
-function openBill(b){current=b;$('bvTitle').textContent='Bill #'+b.no;$('bvLang').innerHTML=chipsFor(b);$('bvStatus').textContent='';$('billView').hidden=false;document.body.style.overflow='hidden';
+function chipsFor(b){return['orig','gu','hi','en','gl','hl'].map(l=>`<button class="chip${b.lang===l?' on':''}" data-l="${l}" type="button">${l==='orig'?'As entered':LANGS[l]}</button>`).join('')}
+function openBill(b){endEdit();current=b;$('bvTitle').textContent='Bill #'+b.no;$('bvLang').innerHTML=chipsFor(b);$('bvStatus').textContent='';$('billView').hidden=false;document.body.style.overflow='hidden';
  drawView();if(b.lang!=='orig')ensureForView(b,b.lang)}
 async function ensureForView(b,l){
  const need=b.items.some(i=>needsName(i,l));if(!need)return;
@@ -585,7 +626,7 @@ async function ensureForView(b,l){
 }
 function drawView(){const c=renderBill(current,{W:paperW(),scale:2}),v=$('bvCanvas');v.width=c.width;v.height=c.height;v.getContext('2d').drawImage(c,0,0);v.style.width=Math.min(paperW(),380)+'px'}
 $('bvLang').onclick=async e=>{const c=e.target.closest('[data-l]');if(!c||!current)return;current.lang=c.dataset.l;$('bvLang').innerHTML=chipsFor(current);saveBill(current);drawView();await ensureForView(current,current.lang)};
-function closeView(){$('billView').hidden=true;document.body.style.overflow='';current=null}
+function closeView(){endEdit();$('billView').hidden=true;document.body.style.overflow='';current=null}
 $('bvBack').onclick=()=>{closeView();renderHistory()};
 $('bvNew').onclick=()=>{closeView();qRows=[];mRows=[];$('qText').value='';$('qReview').hidden=true;$('qStatus').textContent='';renderM();showTab('quick')};
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok}}
@@ -618,6 +659,30 @@ function makePdf(c,scale){
 $('bvPdf').onclick=async()=>{await ensureForView(current,current.lang);const c=renderBill(current,{W:384,scale:2});await shareFile(makePdf(c,2),'Bill-'+current.no+'.pdf','application/pdf')};
 $('bvPrint').onclick=async()=>{await ensureForView(current,current.lang);printBill(current)};
 
+/* ---- edit the bill on screen: same bill number and date ---- */
+let eRows=[];
+function endEdit(){$('billView').classList.remove('editing');$('bvEdit').hidden=true;eRows=[]}
+function renderE(){
+ const host=$('eItems'),sum=()=>{$('eTotal').textContent=rs(billTotal(eRows.map(numRow)))};
+ host.innerHTML=eRows.map((r,i)=>rowHTML(r,i)).join('');sum();
+ bindRows(host,eRows,full=>{if(full)renderE();else sum()});
+}
+$('bvEditBtn').onclick=()=>{
+ eRows=current.items.map(i=>({name:i.name,names:{...i.names},qty:i.qty>0?i.qty:'',unit:i.unit,mode:i.mode,price:i.price,flags:[],warn:false,ev:''}));
+ $('billView').classList.add('editing');$('bvEdit').hidden=false;renderE();$('billView').scrollTop=0;
+};
+$('eAdd').onclick=()=>{eRows.push({name:'',names:{gu:'',hi:'',en:''},qty:1,unit:'pc',mode:'total',price:0,flags:[],warn:false,ev:''});renderE()};
+$('eCancel').onclick=endEdit;
+$('eSave').onclick=()=>{
+ if(!eRows.length){toast('Add at least one item');return}
+ for(let i=0;i<eRows.length;i++){const r=eRows[i];
+  if(!String(r.name).trim()){toast('Item '+(i+1)+': name is empty');return}
+  if(!(Number(r.price)>0)){toast('Item '+(i+1)+': price is missing');return}}
+ const b=current;
+ b.items=eRows.map(r=>{const h=dictHit(r.name);return{name:String(r.name).trim(),names:Object.assign({gu:'',hi:'',en:''},h?{gu:h.gu,hi:h.hi,en:h.en}:r.names),qty:Number(r.qty),unit:r.unit,mode:r.mode,price:Number(r.price)}});
+ b.total=billTotal(b.items);saveBill(b);openBill(b);toast('Bill updated');
+};
+
 /* ================= history ================= */
 let hFilter='all';
 document.querySelectorAll('#hChips .chip').forEach(c=>c.onclick=()=>{hFilter=c.dataset.r;$('hDate').value='';renderHistory()});
@@ -635,7 +700,7 @@ function renderHistory(){
   return`<div class="hrow" data-id="${b.id}"><div><div class="t">#${b.no} · ${esc(dstr(b.ts))}</div><small>${esc(b.items.slice(0,3).map(i=>nameFor(i,b.lang)).join(', ')+(b.items.length>3?' +'+(b.items.length-3):''))}</small></div><div style="display:flex;align-items:center;gap:10px"><span class="a">${rs(t)}</span><button class="x" data-del="${b.id}" type="button" aria-label="Delete">🗑</button></div></div>`}).join(''):'<div class="empty card">No bills found. Bills are kept on this phone for 7 days.</div>';
 }
 $('hList').onclick=e=>{const d=e.target.closest('[data-del]');
- if(d){{LS.set('bb_hist',loadHist().filter(b=>b.id!==d.dataset.del));renderHistory()}return}
+ if(d){if(confirm('Delete this bill from history?')){LS.set('bb_hist',loadHist().filter(b=>b.id!==d.dataset.del));renderHistory()}return}
  const r=e.target.closest('[data-id]');if(r){const b=loadHist().find(x=>x.id===r.dataset.id);if(b)openBill(b)}};
 
 /* ================= printer ================= */
@@ -679,7 +744,7 @@ async function connectGatt(d){
  let err;for(let a=0;a<3;a++){try{const srv=await withTO(d.gatt.connect(),9000,'Connection timed out');await setup(srv);LS.set('bb_pr',{id:d.id,name:pr.name});setPUI();return}catch(e){err=e;try{d.gatt.disconnect()}catch(_){}await sleep(600)}}
  throw err.kind?err:perr('fail','Could not connect to "'+pr.name+'". Make sure it is switched on, close to the phone and not connected to another phone/app.');
 }
-function onDisc(){pr.wch=null;pr.nch=null;setPUI()}
+function onDisc(){pr.wch=null;pr.nch=null;setPUI();setTimeout(autoConnect,1500)}
 async function pair(){
  if(!navigator.bluetooth)return showPErr(perr('unsupported','This browser cannot use Bluetooth printers.\nAndroid: use Chrome.\niPhone/iPad: install the free "Bluefy" browser and open this page there.'));
  if(pr.connecting)return;pr.connecting=true;$('pPair').disabled=true;
@@ -692,10 +757,12 @@ async function pair(){
  }catch(e){showPErr(e,pair)}finally{pr.connecting=false;$('pPair').disabled=false;setPUI()}
 }
 async function ensureConn(){
+ if(pr.auto){await pr.auto;pr.auto=null}
  if(pr.dev&&pr.dev.gatt.connected&&pr.wch)return;
  if(pr.dev){try{await connectGatt(pr.dev);return}catch(e){}}
  const rem=LS.get('bb_pr',null);
  if(rem&&navigator.bluetooth&&navigator.bluetooth.getDevices){try{const ds=await navigator.bluetooth.getDevices();const d=ds.find(x=>x.id===rem.id);if(d){await connectGatt(d);return}}catch(e){}}
+ if(!pr.dev&&rem&&rem.name&&navigator.bluetooth){let d=null;try{d=await navigator.bluetooth.requestDevice({filters:[{name:rem.name}],optionalServices:KNOWN_SVC})}catch(e){}if(d){await connectGatt(d);return}}
  throw perr('notfound','No printer is connected.\nGo to the 🖨 Printer tab, tap "Find & connect printer" and pick your printer.');
 }
 $('pPair').onclick=pair;
@@ -755,13 +822,28 @@ const SAMPLE=()=>({id:'s',no:1,ts:Date.now(),lang:SET.lang||'gu',items:[
  {name:'Soap',names:{gu:'સાબુ',hi:'साबुन',en:'Soap'},qty:3,unit:'pc',mode:'rate',price:10}]});
 function renderPrinterPreview(){
  const b=SAMPLE(),c=renderBill(b,{W:paperW(),scale:1}),v=$('pPrev');v.width=c.width;v.height=c.height;v.getContext('2d').drawImage(c,0,0);v.style.width=Math.min(c.width,360)+'px';
- $('pPrevInfo').textContent=$('pStyle').selectedOptions[0].text;setPUI()}
-$('pStyle').value=SET.style;$('pPaper').value=SET.paper;
-['pStyle','pPaper'].forEach(id=>$(id).onchange=()=>{SET.style=$('pStyle').value;SET.paper=$('pPaper').value;saveSet();renderPrinterPreview()});
+ $('pPrevInfo').textContent='font '+SET.size+' · '+$('pStyle').selectedOptions[0].text;setPUI()}
+$('pSize').innerHTML=Array.from({length:26},(_,i)=>`<option value="${i+5}">${i+5}</option>`).join('');
+$('pSize').value=SET.size;$('pStyle').value=SET.style;$('pPaper').value=SET.paper;
+['pStyle','pSize','pPaper'].forEach(id=>$(id).onchange=()=>{SET.style=$('pStyle').value;SET.size=+$('pSize').value;SET.paper=$('pPaper').value;saveSet();renderPrinterPreview()});
 $('pTest').onclick=async()=>{try{await printCanvas(renderBill(SAMPLE(),{W:(pr.dev&&pr.proto==='cat')?384:paperW(),scale:1}))}catch(e){showPErr(e.kind?e:perr('fail',e.message||String(e)),null)}};
-/* quiet auto-reconnect on load */
-(async()=>{const rem=LS.get('bb_pr',null);if(rem)pr.name=rem.name;setPUI();
- if(rem&&navigator.bluetooth&&navigator.bluetooth.getDevices){try{const ds=await navigator.bluetooth.getDevices();const d=ds.find(x=>x.id===rem.id);if(d){pr.dev=d;pr.name=d.name||rem.name;setPUI()}}catch(e){}}})();
+/* background auto-connect: on page load, after a drop, and when you come back to the page */
+function autoConnect(){
+ const rem=LS.get('bb_pr',null),bt=navigator.bluetooth;
+ if(!rem||!bt||!bt.getDevices||pr.auto||pr.busy||pr.connecting||document.hidden||(pr.dev&&pr.dev.gatt.connected&&pr.wch))return;
+ pr.auto=(async()=>{
+  try{const d=(await bt.getDevices()).find(x=>x.id===rem.id);if(!d)return;
+   try{await connectGatt(d)}catch(e){
+    if(!d.watchAdvertisements)return;
+    const stop=new AbortController();
+    const seen=new Promise(done=>{d.addEventListener('advertisementreceived',()=>done(true),{once:true});setTimeout(()=>done(false),8000)});
+    await d.watchAdvertisements({signal:stop.signal});const ok=await seen;stop.abort();if(ok)await connectGatt(d);
+   }
+  }catch(e){}
+ })().then(()=>{pr.auto=null;setPUI()});
+}
+(()=>{const rem=LS.get('bb_pr',null);if(rem)pr.name=rem.name;setPUI();autoConnect();
+ setInterval(autoConnect,10000);document.addEventListener('visibilitychange',autoConnect)})();
 /* ---- init ---- */
 LS.set('bb_hist',loadHist());
 const DRAFT=['qText','qLang','mName','mQty','mUnit','mPrice','mMode'];
