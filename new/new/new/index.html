@@ -89,7 +89,7 @@ button.ghost{border-color:#d3dcea}
  <div class="card"><h3>Quick bill <small>AI understands your list</small></h3>
   <label class="f" for="qText">Write products, quantity and price</label>
   <div class="boxwrap"><textarea id="qText" placeholder="ખાંડ 2 કિલો 90 રૂપિયા&#10;sarash sabun 3 nang 10 rs&#10;tel 1 litar 150"></textarea><button class="mic" id="qMic" type="button" title="Speak" aria-label="Speak">🎙</button></div>
-  <div class="row"><select id="qLang" class="fix" style="width:auto" aria-label="Voice language"><option value="gu-IN">ગુજરાતી</option><option value="hi-IN">हिन्दी</option><option value="en-IN">English</option></select><button class="ghost fix" id="qClear" type="button">Clear</button><button class="primary" id="qGo" type="button">✨ Understand</button></div>
+  <div class="row"><select id="qLang" class="fix" style="width:auto" aria-label="Voice and result language"><option value="gu-IN">ગુજરાતી</option><option value="hi-IN">हिन्दी</option><option value="en-IN">English</option><option value="gl">Gujlish</option><option value="hl">Hinglish</option></select><button class="ghost fix" id="qClear" type="button">Clear</button><button class="primary" id="qGo" type="button">✨ Understand</button></div>
   <div class="status" id="qStatus"></div>
  </div>
  <div class="card" id="qReview" hidden><h3>Check your bill <small>edit anything if needed</small></h3><div id="qWarn"></div><div id="qItems"></div>
@@ -156,7 +156,7 @@ const fmtN=n=>{n=Number(n);if(!isFinite(n))return'';return String(Math.round(n*1
 const rs=n=>'₹'+(Number.isInteger(n)?n:n.toFixed(2));
 const toAscii=s=>String(s).replace(/[૦-૯]/g,c=>String(c.charCodeAt(0)-0x0AE6)).replace(/[०-९]/g,c=>String(c.charCodeAt(0)-0x0966));
 const norm=s=>toAscii(s).toLowerCase().replace(/[.,;:!?()'"`~_\-/\\]/g,' ').replace(/\s+/g,' ').trim();
-const LANGS={gu:'ગુજરાતી',hi:'हिन्दी',en:'English'};
+const LANGS={gu:'ગુજરાતી',hi:'हिन्दी',en:'English',gl:'Gujlish',hl:'Hinglish'};
 const SCRIPT={gu:/[\u0A80-\u0AFF]/,hi:/[\u0900-\u097F]/,en:/[A-Za-z]/};
 const isLatin=s=>/^[\x00-\x7F\s]+$/.test(s);
 
@@ -196,7 +196,8 @@ urad dal|અડદ દાળ|उड़द दाल|adad dal
 masoor dal|મસૂર દાળ|मसूर दाल
 moong|મગ|मूंग|mag
 chickpeas|ચણા|चना|chana
-gram flour|ચણાનો લોટ|बेसन|besan,chana lot
+gram flour|ચણાનો લોટ|बेसन|chana lot
+besan|બેસન|बेसन|beshan,bessan,બેશન,बेशन
 semolina|રવો|सूजी|ravo,suji,rava
 poha|પૌંઆ|पोहा|pauva
 groundnut oil|સીંગતેલ|मूंगफली का तेल|singtel,shingtel,sing tel
@@ -262,8 +263,9 @@ DICT_SRC.split('\n').forEach(l=>{const[p0,gu,hi,al]=l.split('|');const e={en:p0.
 const dictHit=s=>DICT.get(norm(s))||null;
 
 /* ================= settings / state ================= */
-const SET=Object.assign({style:'bold',size:12,paper:'auto',shop:'',lang:'gu'},LS.get('bb_set',{}));
+const SET=Object.assign({style:'medium',size:15,paper:'58',shop:'',lang:'gu'},LS.get('bb_set',{}));
 const saveSet=()=>LS.set('bb_set',SET);
+if(SET.def!==2){Object.assign(SET,{style:'medium',size:15,paper:'58',def:2});saveSet();LS.set('bb_tr',{})}
 const getKey=()=>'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';
 const trCache=LS.get('bb_tr',{});
 const M_QUICK='openai/gpt-oss-20b',M_STRONG='openai/gpt-oss-120b';
@@ -302,14 +304,15 @@ function parseJson(t){t=String(t).trim().replace(/^```(?:json)?/i,'').replace(/`
 
 /* ================= Quick entry: understand ================= */
 const SYS_ITEMS=`You read a numbered bill list for a Gujarati grocery shop (Gujarati, Hindi, English or mixed, any script, with spelling mistakes). Return ONLY compact JSON:
-{"items":[{"n":<line number>,"name":<product name only, without the bought quantity or price>,"gu":<same product in Gujarati letters>,"qty":<number>,"unit":"kg|g|l|ml|pc|pkt|dozen","priceKind":"total|rate|unclear","price":<number>,"sure":<boolean>}]}
-Rules: include EVERY product of EVERY line (a line may hold several); never skip, invent or merge. Fix spelling only when 90%+ sure by sound; never swap a product, else keep the words and sure=false. Product size words stay in the name. If no quantity is written, qty=0. No unit = pc (nang/nag = pc). Keep g and ml. price = rupees written, 0 if none. priceKind "rate" if per unit (per, @, each, bhav, ના ભાવે), "total" if for the whole quantity, else "unclear". No arithmetic; copy numbers exactly.`;
+{"items":[{"n":<line number>,"name":<the user's own product words copied letter for letter, without the bought quantity or price>,"gu":<same product in Gujarati letters>,"qty":<number>,"unit":"kg|g|l|ml|pc|pkt|dozen","priceKind":"total|rate|unclear","price":<number>,"sure":<boolean>}]}
+Rules: include EVERY product of EVERY line (a line may hold several); never skip, invent or merge. "name" is never translated or changed. "gu" is the SAME words in Gujarati script with standard spelling (beshan = બેસન). Correct a spelling mistake only when you are 100% sure it is the same product; if any doubt, keep the sound exactly and sure=false. Never replace a product or brand with a similar one (saras sabun is NOT sarsav oil). Product size words stay in the name. If no quantity is written, qty=0. No unit = pc (nang/nag = pc). Keep g and ml. price = rupees written, 0 if none. priceKind "rate" if per unit (per, @, each, bhav, ના ભાવે), "total" if for the whole quantity, else "unclear". No arithmetic; copy numbers exactly.`;
 function lineSplit(text){return toAscii(text).split(/\n+/).map(s=>s.trim()).filter(Boolean)}
 function numsIn(s){return(s.match(/\d+(?:\.\d+)?/g)||[]).map(Number)}
 /* reads the list in small batches and verifies that no line or number was left out */
 function missed(items,lines){
  return lines.map((l,i)=>i).filter(i=>{
   const own=items.filter(x=>x.i===i);if(!own.length)return true;
+  const nums=numsIn(lines[i]);if(nums.length&&own.some(x=>Number(x.price)>0&&!nums.includes(Number(x.price))))return true;
   const used=own.flatMap(x=>[Number(x.qty),Number(x.price)]);
   return numsIn(lines[i]).some(v=>{const k=used.indexOf(v);if(k<0)return !own.some(x=>numsIn(toAscii(x.name||'')).includes(v));used[k]=NaN;return false});
  });
@@ -378,10 +381,11 @@ function cleanName(name,x){
 }
 function toRow(x,src){
  x={...x,name:cleanName(x.name,x),gu:cleanName(x.gu,x),hi:cleanName(x.hi,x),en:cleanName(x.en,x)};
- const hit=dictHit(x.en||'')||dictHit(x.name||'')||dictHit(x.gu||'');
+ const hit=dictHit(x.name||'')||dictHit(x.gu||''); /* only the user's own words */
  const names=hit?{gu:hit.gu,hi:hit.hi,en:hit.en}:{gu:SCRIPT.gu.test(x.gu||'')?x.gu:'',hi:SCRIPT.hi.test(x.hi||'')?x.hi:'',en:/[A-Za-z]/.test(x.en||'')?x.en:''};
  let mode=x.priceKind==='rate'?'rate':'total';const unclear=x.priceKind==='unclear'&&Number(x.qty)>0&&Number(x.qty)!==1&&Number(x.price)>0;
  const flags=[];
+ if(x.line&&!norm(x.name).split(' ').every(w=>norm(x.line).includes(w)))flags.push('Name differs from what you typed: "'+x.line+'"');
  if(x.sure===false)flags.push(x.note?('Not sure: '+x.note):'Not sure about this product — please check the name');
  if(unclear)flags.push('Is ₹'+fmtN(x.price)+' the total or per '+(UNIT_LBL.en[RATE_UNIT[x.unit]])+'? Tap "Price is" to change');
  if(!(Number(x.price)>0))flags.push('No price found — enter the price');
@@ -422,7 +426,7 @@ function rowHTML(r,i,tab){
 function bindRows(host,rows,after){
  host.oninput=e=>{const row=e.target.closest('.irow');if(!row||!e.target.dataset.f)return;const r=rows[+row.dataset.i],f=e.target.dataset.f;
   r[f]=(f==='qty'||f==='price')?e.target.value:e.target.value;
-  if(f==='name'){r.names={gu:'',hi:'',en:''};const h=dictHit(r.name);if(h)r.names={gu:h.gu,hi:h.hi,en:h.en}}
+  if(f==='name'){r.src=undefined;r.names={gu:'',hi:'',en:''};const h=dictHit(r.name);if(h)r.names={gu:h.gu,hi:h.hi,en:h.en}}
   row.querySelector('.amt').textContent=rs(amountOf(numRow(r)));after(false)};
  host.onchange=e=>{const row=e.target.closest('.irow');if(!row||!e.target.dataset.f)return;if(e.target.dataset.f==='unit'||e.target.dataset.f==='mode'){after(true)}};
  host.onclick=e=>{const d=e.target.closest('[data-del]');if(d){rows.splice(+d.dataset.del,1);after(true)}};
@@ -435,14 +439,26 @@ function renderQ(banner){
  $('qTotal').textContent=rs(billTotal(qRows.map(numRow)));
  bindRows(host,qRows,full=>{if(full)renderQ(qBanner);else $('qTotal').textContent=rs(billTotal(qRows.map(numRow)))});
 }
-$('qGo').onclick=understand;
+const qOut=()=>({'gu-IN':'gu','hi-IN':'hi','en-IN':'en'})[$('qLang').value]||$('qLang').value;
+async function showInLang(){
+ const lang=qOut(),rows=qRows.filter(r=>String(r.name).trim());if(!rows.length)return;
+ rows.forEach(r=>{if(r.src===undefined)r.src=r.name});
+ const items=rows.map(r=>({name:r.src,names:r.names}));
+ await ensureNames({items},lang);
+ if(lang!==qOut())return;
+ rows.forEach((r,i)=>{if(r.src!==items[i].name)return;r.name=nameFor(items[i],lang);
+  const c=cached(r.src);if(c&&!(r.names&&r.names.gu))r.names={gu:c.gu,hi:c.hi,en:c.en}});
+ renderQ(qBanner);
+}
+$('qLang').onchange=showInLang;
+$('qGo').onclick=async()=>{await understand();await showInLang()};
 $('qClear').onclick=()=>{$('qText').value='';qRows=[];$('qReview').hidden=true;$('qStatus').textContent=''};
 $('qAdd').onclick=()=>{qRows.push({name:'',names:{gu:'',hi:'',en:''},qty:1,unit:'pc',mode:'total',price:0,ev:'',flags:[],warn:false});renderQ(qBanner)};
-$('qCreate').onclick=()=>createBill(qRows,'gu');
+$('qCreate').onclick=()=>createBill(qRows,qOut());
 /* voice */
 (function(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition,b=$('qMic');if(!SR){b.hidden=true;return}
  let rec=null;b.onclick=()=>{if(rec){rec.stop();return}
-  rec=new SR();rec.lang=$('qLang').value;rec.interimResults=false;rec.maxAlternatives=1;b.classList.add('rec');
+  rec=new SR();rec.lang={gl:'gu-IN',hl:'hi-IN'}[$('qLang').value]||$('qLang').value;rec.interimResults=false;rec.maxAlternatives=1;b.classList.add('rec');
   rec.onresult=e=>{const t=Array.from(e.results).map(r=>r[0].transcript).join(' ');const ta=$('qText');ta.value=(ta.value?ta.value.replace(/\s*$/,'\n'):'')+t};
   rec.onend=()=>{rec=null;b.classList.remove('rec')};rec.onerror=()=>{};try{rec.start()}catch(e){rec=null;b.classList.remove('rec')}}})();
 
@@ -492,7 +508,30 @@ const dayKey=t=>{const d=new Date(t);return d.getFullYear()+'-'+pad2(d.getMonth(
 
 /* ---- names in the chosen language ---- */
 function cached(name){return trCache[norm(name)]||null}
+/* Gujlish / Hinglish = the Gujarati / Hindi name written in English letters */
+const ROMAN_BASE={gl:'gu',hl:'hi'};
+function romanize(text){
+ const C='k kh g gh n ch chh j jh n t th d dh n t th d dh n n p f b bh m y r r l l l v sh sh s h'.split(' '),
+ V={5:'a',6:'a',7:'i',8:'i',9:'u',10:'u',11:'ru',13:'e',15:'e',16:'ai',17:'o',19:'o',20:'au'},
+ M={62:'a',63:'i',64:'i',65:'u',66:'u',67:'ru',69:'e',71:'e',72:'ai',73:'o',75:'o',76:'au'};
+ return String(text).replace(/[\u0900-\u097F\u0A80-\u0AFF]+/g,word=>{
+  const syl=[];
+  for(const ch of word){const n=ch.charCodeAt(0)&127,last=syl[syl.length-1];
+   if(n>=21&&n<=57)syl.push({c:C[n-21],v:'a',inh:true,m:''});
+   else if(n>=88&&n<=95)syl.push({c:['k','kh','g','z','d','dh','f','y'][n-88],v:'a',inh:true,m:''});
+   else if(V[n])syl.push({c:'',v:V[n],m:''});
+   else if(M[n]&&last){last.v=M[n];last.inh=false}
+   else if(n===77&&last){last.v='';last.inh=false}
+   else if((n===1||n===2)&&last)last.m='n';
+   else if(n>=102&&n<=111)syl.push({c:String(n-102),v:'',m:''});}
+  const end=syl[syl.length-1];if(end&&end.inh&&syl.length>1&&!end.m)end.v='';
+  for(let i=1;i<syl.length-1;i++){const x=syl[i];if(x.inh&&!x.m&&syl[i-1].v&&syl[i+1].c&&syl[i+1].v)x.v=''}
+  return syl.map(x=>x.c+x.v+(x.m&&/^[pbm]/.test((syl[syl.indexOf(x)+1]||{}).c||'')?'m':x.m)).join('');
+ });
+}
+const keepTyped=it=>isLatin(it.name)&&!dictHit(it.name); /* brands typed in English letters stay as typed */
 function nameFor(it,lang){
+ if(ROMAN_BASE[lang])return keepTyped(it)?it.name:romanize(nameFor(it,ROMAN_BASE[lang]));
  if(lang==='orig')return it.name;
  if(it.names&&it.names[lang])return it.names[lang];
  const c=cached(it.name);if(c&&c[lang])return c[lang];
@@ -500,9 +539,9 @@ function nameFor(it,lang){
  if(lang==='en'&&isLatin(it.name))return it.name;
  return it.name;
 }
-const needsName=(it,lang)=>{if(lang==='orig')return false;if(it.names&&it.names[lang])return false;const c=cached(it.name);if(c&&c[lang])return false;
+const needsName=(it,lang)=>{if(lang==='orig')return false;if(ROMAN_BASE[lang]){if(keepTyped(it))return false;lang=ROMAN_BASE[lang]}if(it.names&&it.names[lang])return false;const c=cached(it.name);if(c&&c[lang])return false;
  if(lang==='en')return !isLatin(it.name);return !SCRIPT[lang].test(it.name)};
-const SYS_TR=`You convert grocery product names for a Gujarati provision store bill. Return ONLY JSON {"names":[{"src":<name exactly as given>,"gu":<Gujarati letters>,"hi":<Devanagari letters>,"en":<English letters>}]}. Rules: keep the SAME product (never swap it for a similar one); for well-known staples use the usual name (sugar = ખાંડ = चीनी); for brand or unknown names just transliterate the sound into each script; keep numbers/sizes as they are; one entry per given name, none skipped.`;
+const SYS_TR=`You convert grocery product names for a Gujarati provision store bill. Return ONLY JSON {"names":[{"src":<name exactly as given>,"gu":<Gujarati letters>,"hi":<Devanagari letters>,"en":<English letters>}]}. Rules: keep the SAME product (never swap it for a similar one); for well-known staples use the usual name (sugar = ખાંડ = चीनी); for brand or unknown names just transliterate the sound into each script; keep numbers/sizes as they are; correct a spelling only when 100% sure it is the same product (beshan = બેસન), never replace it with a similar product; one entry per given name, none skipped.`;
 function trOK(e){return e&&SCRIPT.gu.test(e.gu||'')&&SCRIPT.hi.test(e.hi||'')&&/[A-Za-z]/.test(e.en||'')}
 async function ensureNames(b,lang){
  const miss=[...new Set(b.items.filter(i=>needsName(i,lang)).map(i=>i.name))];
@@ -575,7 +614,7 @@ function billText(b,lang){
 }
 
 /* ---- bill view ---- */
-function chipsFor(b){return['orig','gu','hi','en'].map(l=>`<button class="chip${b.lang===l?' on':''}" data-l="${l}" type="button">${l==='orig'?'As entered':LANGS[l]}</button>`).join('')}
+function chipsFor(b){return['orig','gu','hi','en','gl','hl'].map(l=>`<button class="chip${b.lang===l?' on':''}" data-l="${l}" type="button">${l==='orig'?'As entered':LANGS[l]}</button>`).join('')}
 function openBill(b){endEdit();current=b;$('bvTitle').textContent='Bill #'+b.no;$('bvLang').innerHTML=chipsFor(b);$('bvStatus').textContent='';$('billView').hidden=false;document.body.style.overflow='hidden';
  drawView();if(b.lang!=='orig')ensureForView(b,b.lang)}
 async function ensureForView(b,l){
@@ -661,7 +700,7 @@ function renderHistory(){
   return`<div class="hrow" data-id="${b.id}"><div><div class="t">#${b.no} · ${esc(dstr(b.ts))}</div><small>${esc(b.items.slice(0,3).map(i=>nameFor(i,b.lang)).join(', ')+(b.items.length>3?' +'+(b.items.length-3):''))}</small></div><div style="display:flex;align-items:center;gap:10px"><span class="a">${rs(t)}</span><button class="x" data-del="${b.id}" type="button" aria-label="Delete">🗑</button></div></div>`}).join(''):'<div class="empty card">No bills found. Bills are kept on this phone for 7 days.</div>';
 }
 $('hList').onclick=e=>{const d=e.target.closest('[data-del]');
- if(d){{LS.set('bb_hist',loadHist().filter(b=>b.id!==d.dataset.del));renderHistory()}return}
+ if(d){if(confirm('Delete this bill from history?')){LS.set('bb_hist',loadHist().filter(b=>b.id!==d.dataset.del));renderHistory()}return}
  const r=e.target.closest('[data-id]');if(r){const b=loadHist().find(x=>x.id===r.dataset.id);if(b)openBill(b)}};
 
 /* ================= printer ================= */
@@ -705,7 +744,7 @@ async function connectGatt(d){
  let err;for(let a=0;a<3;a++){try{const srv=await withTO(d.gatt.connect(),9000,'Connection timed out');await setup(srv);LS.set('bb_pr',{id:d.id,name:pr.name});setPUI();return}catch(e){err=e;try{d.gatt.disconnect()}catch(_){}await sleep(600)}}
  throw err.kind?err:perr('fail','Could not connect to "'+pr.name+'". Make sure it is switched on, close to the phone and not connected to another phone/app.');
 }
-function onDisc(){pr.wch=null;pr.nch=null;setPUI()}
+function onDisc(){pr.wch=null;pr.nch=null;setPUI();setTimeout(autoConnect,1500)}
 async function pair(){
  if(!navigator.bluetooth)return showPErr(perr('unsupported','This browser cannot use Bluetooth printers.\nAndroid: use Chrome.\niPhone/iPad: install the free "Bluefy" browser and open this page there.'));
  if(pr.connecting)return;pr.connecting=true;$('pPair').disabled=true;
@@ -788,9 +827,23 @@ $('pSize').innerHTML=Array.from({length:26},(_,i)=>`<option value="${i+5}">${i+5
 $('pSize').value=SET.size;$('pStyle').value=SET.style;$('pPaper').value=SET.paper;
 ['pStyle','pSize','pPaper'].forEach(id=>$(id).onchange=()=>{SET.style=$('pStyle').value;SET.size=+$('pSize').value;SET.paper=$('pPaper').value;saveSet();renderPrinterPreview()});
 $('pTest').onclick=async()=>{try{await printCanvas(renderBill(SAMPLE(),{W:(pr.dev&&pr.proto==='cat')?384:paperW(),scale:1}))}catch(e){showPErr(e.kind?e:perr('fail',e.message||String(e)),null)}};
-/* quiet auto-reconnect on load */
-(async()=>{const rem=LS.get('bb_pr',null);if(rem)pr.name=rem.name;setPUI();
- if(rem&&navigator.bluetooth&&navigator.bluetooth.getDevices){try{const ds=await navigator.bluetooth.getDevices();const d=ds.find(x=>x.id===rem.id);if(d){pr.dev=d;pr.name=d.name||rem.name;setPUI();pr.auto=connectGatt(d).catch(()=>setPUI())}}catch(e){}}})();
+/* background auto-connect: on page load, after a drop, and when you come back to the page */
+function autoConnect(){
+ const rem=LS.get('bb_pr',null),bt=navigator.bluetooth;
+ if(!rem||!bt||!bt.getDevices||pr.auto||pr.busy||pr.connecting||document.hidden||(pr.dev&&pr.dev.gatt.connected&&pr.wch))return;
+ pr.auto=(async()=>{
+  try{const d=(await bt.getDevices()).find(x=>x.id===rem.id);if(!d)return;
+   try{await connectGatt(d)}catch(e){
+    if(!d.watchAdvertisements)return;
+    const stop=new AbortController();
+    const seen=new Promise(done=>{d.addEventListener('advertisementreceived',()=>done(true),{once:true});setTimeout(()=>done(false),8000)});
+    await d.watchAdvertisements({signal:stop.signal});const ok=await seen;stop.abort();if(ok)await connectGatt(d);
+   }
+  }catch(e){}
+ })().then(()=>{pr.auto=null;setPUI()});
+}
+(()=>{const rem=LS.get('bb_pr',null);if(rem)pr.name=rem.name;setPUI();autoConnect();
+ setInterval(autoConnect,10000);document.addEventListener('visibilitychange',autoConnect)})();
 /* ---- init ---- */
 LS.set('bb_hist',loadHist());
 const DRAFT=['qText','qLang','mName','mQty','mUnit','mPrice','mMode'];
